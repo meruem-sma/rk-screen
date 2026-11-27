@@ -17,7 +17,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: rk-screen-beta1-unsigned-setup
-          path: review/setup-candidate/*/RK-Screen-Setup-*.exe
+          path: dist/*/RK-Screen-Setup-*.exe
           if-no-files-found: error
 # Intentional unsigned beta artifact, never labeled signed. Publication to the
 # separate downloads repository remains a verified, manual operation.

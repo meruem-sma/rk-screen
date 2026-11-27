@@ -142,20 +142,20 @@
       if (sample.limitation === 'cpu') {
         this.cpuGood = 0;
         this.cpuPressure++;
-        if (this.cpuPressure >= 4 && profile.allowScale)
-          this.cpuScale = Math.max(this.cpuScale, Math.min(2, profile.maxScale || 1));
-        if (this.cpuPressure >= 10 && profile.allowScale)
+        if (this.cpuPressure >= 6 && profile.allowScale)
+          this.cpuScale = Math.max(this.cpuScale, Math.min(1.5, profile.maxScale || 1));
+        if (this.cpuPressure >= 12 && profile.allowScale)
           this.cpuScale = Math.max(this.cpuScale, profile.maxScale || 1);
-        if (++this.cpu >= 2) {
-          this.fps = before.fps > 30 ? 30 : Math.min(before.fps, 15);
+        if (++this.cpu >= 3) {
+          this.fps = before.fps > 30 ? 30 : Math.max(15, Math.min(before.fps - 6, 24));
           this.cpu = 0;
         }
       } else if (sample.limitation === 'none' && !congestion) {
         this.cpu = 0;
         this.cpuPressure = 0;
-        if (++this.cpuGood >= 5) {
-          this.fps = before.fps < 30 && profile.fps > 30 ? 30 : null;
-          this.cpuScale = Math.max(1, this.cpuScale - 0.5);
+        if (++this.cpuGood >= 3) {
+          this.fps = null;
+          this.cpuScale = Math.max(1, this.cpuScale - 0.25);
           this.cpuGood = 0;
         }
       } else {

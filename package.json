@@ -1,7 +1,7 @@
 {
   "name": "rk-screen",
   "version": "1.0.0-beta.1",
-  "rkScreenBuild": "20261016.3",
+  "rkScreenBuild": "20261127.1",
   "description": "RK Screen - Ekran Paylaşımı ve Uzaktan Destek",
   "main": "src/main.js",
   "author": {
@@ -53,9 +53,21 @@
       "allowElevation": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "displayLanguageSelector": true,
+      "multiLanguageInstaller": true,
+      "installerLanguages": [
+        "tr_TR",
+        "en_US"
+      ],
+      "language": "1055",
+      "deleteAppDataOnUninstall": false,
       "shortcutName": "RK Screen",
       "artifactName": "RK-Screen-Setup-${version}.${ext}",
-      "uninstallDisplayName": "RK Screen"
+      "uninstallDisplayName": "RK Screen",
+      "uninstallUrlInfoAbout": "https://rkscreen.com.tr/",
+      "uninstallUrlHelp": "https://rkscreen.com.tr/kurulum/",
+      "uninstallUrlUpdateInfo": "https://rkscreen.com.tr/surum-notlari/"
     },
     "files": [
       "package.json",

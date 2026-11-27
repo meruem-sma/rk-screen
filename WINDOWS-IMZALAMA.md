@@ -1,8 +1,7 @@
 # RK Screen Beta 1 — Windows kod imzalama
 
-16 Ekim 2026. Genel ve yerel dağıtım `1.0.0-beta.1`, yapı `20261016.3`, Windows x64 NSIS setup.
-Yeni setup GitHub'a alındı; indirilmiş tam dosya özeti doğrulandı. Temiz Windows kurulum kabulü yapılmadı.
-Güncel dosya özeti `dist/1.0.0-beta.1/SHA256SUMS.txt` içindedir.
+27 Kasım 2026. Yerel dağıtım `1.0.0-beta.1`, yapı `20261127.1`, Windows x64 NSIS setup.
+Güncel dosya özeti `dist/1.0.0-beta.1/SHA256SUMS.txt` içindedir. Temiz Windows kurulum kabulü bekleniyor.
 
 ## Mevcut karar
 
@@ -17,8 +16,8 @@ yerel geliştirme çalıştırıcısı dağıtılan setup'ın imzalandığı anl
 
 ## Korunan derleme yolları
 
-- `npm run release:beta`: kaynak sözdizimini kontrol eder ve açıkça imzasız beta adayı üretir.
-  Çıktı `review/setup-candidate/1.0.0-beta.1/` altındadır. Güncel yayını doğrudan ezmez.
+- `npm run release:beta`: kaynak sözdizimini kontrol eder ve açıkça imzasız beta setup üretir.
+  Çıktı `dist/1.0.0-beta.1/` altındadır. Güncel yayını bu dizinde oluşturur.
 - `npm run release` ve `npm run dist:setup`: güvenilir kod imzalama kimliği ister;
   kimlik yoksa durur. Bu yol gelecekte gerçek kimlik sağlanırsa kullanılabilir.
 - `scripts/signing-config.cjs` ve `scripts/signing-preflight.cjs` yapılandırmayı,
@@ -34,10 +33,7 @@ Gerçek imzalama kimliği olmadığı için başarılı imzalama yolu doğrulanm
 
 ## Yayını yenileme
 
-Aday test edilir, paket içeriği doğrulanır, güncel setup ve SHA-256 birlikte GitHub'a
-alınır. Yayın kaydı doğrulanmadan eski dosya silinmez. Site sürüm kaydı ve ZIP'i
-`../RK-Screen-Web-Kaynak.zip` içindeki yayın araçlarıyla güncellenir. Önce bu arşivi
-çalışma alanında `rk-screen-web/` olarak açın; ayrıntılı sıra arşivdeki
-`release-publication/GUNCEL-SURUM.md` belgesindedir. GitHub ve yerel site ZIP'i güncellendi;
-InfinityFree dosyalarına yükleme yapılmadı.
-Kurulu uygulamalar kendiliğinden güncellenmez; iki bilgisayar da güncel setup'ı kurar.
+Aday test edilir, paket içeriği doğrulanır, güncel setup, `release.json` ve `SHA256SUMS.txt`
+birlikte GitHub (`meruem-sma/rk-screen-downloads`) deposuna alınır. Site dosyaları
+`../rk-screen-web/` klasöründe bulunur ve hosting paketi `../RK-Screen-Site.zip` olarak
+hazırlanır. Kurulu uygulamalar kendiliğinden güncellenmez; iki bilgisayar da güncel setup'ı kurar.

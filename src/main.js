@@ -383,27 +383,36 @@ handle('sources', async () => {
     types: ['screen'],
     thumbnailSize: { width: 240, height: 135 },
   });
-  return sources.map((s) => ({
-    id: s.id,
-    name: s.name,
-    displayId: s.display_id,
-    width: Math.round(
-      (screen.getAllDisplays().find((d) => String(d.id) === s.display_id)?.size.width || 0) *
-        (screen.getAllDisplays().find((d) => String(d.id) === s.display_id)?.scaleFactor || 1),
-    ),
-    height: Math.round(
-      (screen.getAllDisplays().find((d) => String(d.id) === s.display_id)?.size.height || 0) *
-        (screen.getAllDisplays().find((d) => String(d.id) === s.display_id)?.scaleFactor || 1),
-    ),
-    thumbnail: s.thumbnail.toDataURL(),
-  }));
+  const allDisplays = screen.getAllDisplays();
+  const primary = screen.getPrimaryDisplay();
+  return sources.map((s, index) => {
+    const d =
+      allDisplays.find((disp) => String(disp.id) === String(s.display_id)) ||
+      allDisplays[index] ||
+      primary;
+    const scale = d?.scaleFactor || 1;
+    const width = d?.size?.width ? Math.round(d.size.width * scale) : 1920;
+    const height = d?.size?.height ? Math.round(d.size.height * scale) : 1080;
+    return {
+      id: s.id,
+      name: s.name,
+      displayId: d ? String(d.id) : s.display_id,
+      width,
+      height,
+      thumbnail: s.thumbnail.toDataURL(),
+    };
+  });
 });
 handle('session-begin', async (options) => {
   if (session || !['host', 'controller'].includes(options?.role))
     throw new Error('Başka bir oturum açık.');
   let display = null;
   if (options.role === 'host') {
-    display = screen.getAllDisplays().find((d) => String(d.id) === options.displayId);
+    const all = screen.getAllDisplays();
+    display =
+      all.find((d) => String(d.id) === String(options.displayId)) ||
+      screen.getPrimaryDisplay() ||
+      all[0];
     if (!display) throw new Error('Seçili ekran bulunamadı.');
   }
   // A failed release from the previous session must not carry into a new owner.
@@ -434,7 +443,11 @@ handle('video-state', (token, options) => {
   const s = authorized(token);
   if (s.role !== 'host' || !validVideoKey(options?.videoKey))
     throw new Error('Geçersiz görüntü oturumu.');
-  const display = screen.getAllDisplays().find((d) => String(d.id) === options.displayId);
+  const all = screen.getAllDisplays();
+  const display =
+    all.find((d) => String(d.id) === String(options.displayId)) ||
+    screen.getPrimaryDisplay() ||
+    all[0];
   if (!display) throw new Error('Seçili ekran artık bağlı değil.');
   // Block input before releasing keys or changing the coordinate target.
   s.inputPaused = true;

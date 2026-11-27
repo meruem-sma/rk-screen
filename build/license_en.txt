@@ -1,0 +1,48 @@
+﻿RK SCREEN — MIT LICENSE, TERMS OF USE & LEGAL NOTICE
+=======================================================================
+
+By installing RK Screen, you agree to the MIT License and the following terms:
+
+1. LAWFUL USE & EXPLICIT CONSENT
+-----------------------------------------------------------------------
+RK Screen is an open-source remote support tool designed strictly for use
+between your own devices or with the explicit, informed consent of the remote
+desktop owner. Unauthorized access to any computer system is strictly
+prohibited and solely the responsibility of the user.
+
+2. PRIVACY & THIRD-PARTY SERVICES
+-----------------------------------------------------------------------
+Connection signaling uses PeerJS Cloud and public Google/Cloudflare STUN
+servers (plus optional user-configured TURN). No central screen recording or
+chat archive is kept by RK Screen.
+- Privacy Policy: https://rkscreen.com.tr/gizlilik/
+- Terms of Use:   https://rkscreen.com.tr/kullanim-kosullari/
+
+3. UNSIGNED BETA NOTICE
+-----------------------------------------------------------------------
+This Beta 1 release is distributed without a commercial code-signing
+certificate. Windows SmartScreen or Smart App Control may warn or block
+execution until reviewed.
+
+4. MIT LICENSE & WARRANTY DISCLAIMER
+-----------------------------------------------------------------------
+MIT License
+Copyright (c) 2026 RK Softworks
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

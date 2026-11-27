@@ -30,15 +30,15 @@
       // while one-pixel device jitter cannot renew local priority forever.
       const moved =
         !this.physical ||
-        Math.abs(point.x - this.physical.x) > 2 ||
-        Math.abs(point.y - this.physical.y) > 2;
+        Math.abs(point.x - this.physical.x) > 3 ||
+        Math.abs(point.y - this.physical.y) > 3;
       const injected =
         this.injected &&
-        Math.abs(point.x - this.injected.x) <= 1 &&
-        Math.abs(point.y - this.injected.y) <= 1;
+        Math.abs(point.x - this.injected.x) <= 5 &&
+        Math.abs(point.y - this.injected.y) <= 5;
       if (moved && !injected) {
         this.local = { ...point };
-        if (this.physical) this.localUntil = now + 1200;
+        if (this.physical) this.localUntil = now + 800;
       }
       if (moved || injected) this.physical = { ...point };
     }

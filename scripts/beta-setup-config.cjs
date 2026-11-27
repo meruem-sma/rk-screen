@@ -5,7 +5,7 @@ function betaSetupConfig(pkg) {
     throw Error('Unsigned setup is restricted to explicitly requested beta releases.');
   return {
     forceCodeSigning: false,
-    directories: { output: path.join('review', 'setup-candidate', pkg.version) },
+    directories: { output: path.join('dist', pkg.version) },
     win: { signExecutable: false },
   };
 }

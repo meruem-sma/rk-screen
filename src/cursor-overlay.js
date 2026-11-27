@@ -55,7 +55,7 @@ class CursorOverlay {
     const changed = JSON.stringify(next) !== JSON.stringify(this.pending);
     this.pending = next;
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.hide(), 3000);
+    this.timer = setTimeout(() => this.hide(), 4000);
     if (changed || !this.win.isVisible()) this.render();
   }
   render() {

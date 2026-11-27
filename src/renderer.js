@@ -480,6 +480,7 @@
           refreshingVideo = false;
           $('refresh-video').disabled = false;
           $('video-wait').hidden = true;
+          refreshVideoLayout();
           send({ type: 'video-visible', videoKey });
           updateControlStatus();
         });
@@ -567,6 +568,7 @@
             refreshingVideo = false;
             $('refresh-video').disabled = false;
             $('video-wait').hidden = true;
+            refreshVideoLayout();
             send({ type: 'video-visible', videoKey });
             updateControlStatus();
           });
@@ -637,19 +639,18 @@
     );
   }
   async function captureSource(source, audio = false) {
+    const ratio = window.devicePixelRatio || 1;
+    const width = source.width || Math.round((window.screen.width || 1920) * ratio);
+    const height = source.height || Math.round((window.screen.height || 1080) * ratio);
     const video = {
       mandatory: {
         chromeMediaSource: 'desktop',
         chromeMediaSourceId: source.id,
         maxFrameRate: runtimeCompatibility ? 30 : 60,
-        ...(source.width && source.height
-          ? {
-              minWidth: source.width,
-              maxWidth: source.width,
-              minHeight: source.height,
-              maxHeight: source.height,
-            }
-          : {}),
+        minWidth: width,
+        maxWidth: width,
+        minHeight: height,
+        maxHeight: height,
       },
     };
     try {
@@ -882,6 +883,11 @@
       if (m.type === 'denied') {
         cleanup();
         message(window.RKScreenErrors.explain(m.reason), true);
+        return;
+      }
+      if (m.type === 'granted' && m.version !== PROTOCOL) {
+        cleanup();
+        message(window.RKScreenErrors.explain('version'), true);
         return;
       }
       if (

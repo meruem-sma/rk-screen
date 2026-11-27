@@ -4,9 +4,8 @@ Windows x64 için kullanıcı onayıyla ekran paylaşımı ve uzaktan destek. Ko
 arayüz, iki isimli görsel işaretçi, fare/klavye kontrolü, sohbet ve onaylı dosya aktarımı.
 MIT lisansıyla açık kaynak.
 
-**Güncel sürüm: Beta 1 / 20261016.3.** GitHub setup ve güncelleme kaydı yenilendi.
-Yeni setup indirildikten sonra boyut/SHA-256 karşılaştırıldı; eski setup kaldırıldı.
-InfinityFree'ye yüklenecek site ZIP'i hazır; hosting'e yükleme henüz yapılmadı.
+**Güncel sürüm: Beta 1 / 20261127.1.** Yerel setup (`dist/1.0.0-beta.1/`) ve site paketi (`../RK-Screen-Site.zip`) güncellendi.
+GitHub (`meruem-sma/rk-screen-downloads`) ve InfinityFree dosyaları yükleme sonrası güncellenir.
 
 ## Kaynaktan çalıştırma
 
@@ -22,8 +21,8 @@ npm start
 check:source yalnızca sözdizimini kontrol eder. Kullanıcının açık isteğiyle test
 kaynakları kaldırıldı; bu komut işlev veya cihaz uyumluluğu testi değildir.
 
-Gelecekte imzasız beta adayı oluşturmak için npm run release:beta kullanılır.
-Bu komut yeni adayı review/setup-candidate/ altında üretir; otomatik yayın yapmaz.
+Gelecekte imzasız beta kurulumu üretmek için `npm run release:beta` kullanılır.
+Bu komut yeni kurulumu `dist/1.0.0-beta.1/` altında üretir; otomatik yayın yapmaz.
 Adaya gerçek iki cihazda bağlantı ve temiz Windows kurulumu kabulü ayrıca gerekir.
 İmzalı dağıtım hattı gerçek imzalama kimliği ister. Mevcut ücretsiz setup imzasızdır;
 Windows güven kontrollerini kaldırmaz veya korumaları devre dışı bırakmaz.
@@ -48,12 +47,11 @@ Güncel setup ve paket içeriği dist/1.0.0-beta.1 altındadır; kaynak deposuna
 Kalıcı test kaynakları, eski karşılaştırma notu ve editör önerileri yoktur.
 Geliştirme için yeniden kurulan node_modules sürüm kontrolüne veya site paketine girmez.
 
-Çalışma alanında yalnızca bu proje klasörü ve iki site arşivi bırakıldı:
+Çalışma alanında bu proje klasörü, web sitesi kaynakları ve site arşivi bulunur:
 
-- ../RK-Screen-Site.zip: mevcut, doğrudan htdocs'a yüklenebilecek site paketi.
-- ../RK-Screen-Web-Kaynak.zip: site kaynakları ve yayın araçları; doğrudan hosting'e yüklenmez.
-  Çalışma alanına açıldığında rk-screen-web/ klasörünü geri oluşturur. GitHub yayın
-  araçları için resmî GitHub CLI kurulu olmalıdır; çalışma alanındaki eski CLI kopyası silindi.
+- `../RK-Screen-Site.zip`: doğrudan hosting `htdocs/` dizinine yüklenebilecek site paketi.
+- `../rk-screen-web/`: web sitesi (`rkscreen.com.tr`) kaynak dosyaları. GitHub yayınları
+  `meruem-sma/rk-screen-downloads` deposundan sunulur.
 
 ## Açık sınırlar
 
