@@ -1,4 +1,4 @@
-﻿RK SCREEN — MIT LICENSE, TERMS OF USE & LEGAL NOTICE
+RK SCREEN — MIT LICENSE, TERMS OF USE & LEGAL NOTICE
 =======================================================================
 
 By installing RK Screen, you agree to the MIT License and the following terms:

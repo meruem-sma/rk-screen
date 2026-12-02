@@ -1,4 +1,4 @@
-﻿RK SCREEN — MIT LİSANSI, KULLANIM KOŞULLARI VE YASAL BİLGİLENDİRME
+RK SCREEN — MIT LİSANSI, KULLANIM KOŞULLARI VE YASAL BİLGİLENDİRME
 =======================================================================
 
 Bu uygulamayı ("RK Screen") kurarak aşağıda yer alan MIT Lisansı şartlarını,
