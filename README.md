@@ -4,13 +4,17 @@ Windows x64 için kullanıcı onayıyla ekran paylaşımı ve uzaktan destek. Ko
 arayüz, iki isimli görsel işaretçi, fare/klavye kontrolü, sohbet ve onaylı dosya aktarımı.
 MIT lisansıyla açık kaynak.
 
-**Güncel sürüm: Beta 1 / 20261127.1.** Yerel setup (`dist/1.0.0-beta.1/`) ve site paketi (`../RK-Screen-Site.zip`) güncellendi.
-GitHub (`meruem-sma/rk-screen-downloads`) ve InfinityFree dosyaları yükleme sonrası güncellenir.
+**Güncel yayın: Beta 1 / 20261218.1.** GitHub setup ve güncelleme kaydı
+(`meruem-sma/rk-screen-downloads`) bu yapıyı gösterir; yerel setup `dist/1.0.0-beta.1/`
+altındadır (112.760.762 bayt, SHA-256 `db842952…`). `20261218.1`, katı ekran kimliği
+doğrulamasını ve "Düşük veri · 30 FPS" etiketi düzeltmesini içerir. Site (`../rk-screen-web/`,
+17 dosya) baştan yazıldı; `../RK-Screen-Site.zip` bu klasörle birebir aynıdır. InfinityFree'ye
+yükleme yapılmadığı için canlı site hâlâ eski yapıyı gösterebilir.
 
 ## Kaynaktan çalıştırma
 
-Windows 10/11 x64 ve Node.js 22.12+ gerekir. İndirilen bağımlılıklar temizlikte
-kaldırıldığı için ilk açılıştan önce yeniden hazırlanır:
+Windows 10/11 x64 ve Node.js 22.12+ gerekir. Bağımlılıklar sürüm kontrolünde tutulmaz;
+ilk açılıştan önce `npm ci` ile hazırlanır:
 
 ```powershell
 npm ci
@@ -21,7 +25,7 @@ npm start
 check:source yalnızca sözdizimini kontrol eder. Kullanıcının açık isteğiyle test
 kaynakları kaldırıldı; bu komut işlev veya cihaz uyumluluğu testi değildir.
 
-Gelecekte imzasız beta kurulumu üretmek için `npm run release:beta` kullanılır.
+İmzasız beta kurulumu üretmek için `npm run release:beta` kullanılır.
 Bu komut yeni kurulumu `dist/1.0.0-beta.1/` altında üretir; otomatik yayın yapmaz.
 Adaya gerçek iki cihazda bağlantı ve temiz Windows kurulumu kabulü ayrıca gerekir.
 İmzalı dağıtım hattı gerçek imzalama kimliği ister. Mevcut ücretsiz setup imzasızdır;
@@ -32,17 +36,23 @@ Windows güven kontrollerini kaldırmaz veya korumaları devre dışı bırakmaz
 İki cihazda da aynı güncel yapıyı kullanın. Karşı kimliği girin; ekran sahibi
 monitör ve izinleri seçerek isteği kabul eder. Ortak doğrulama kodunu başka güvenilir
 iletişim yoluyla karşılaştırın. Ekran sahibi kontrolü duraklatabilir veya oturumu bitirebilir.
-Otomatik profil genel kullanım, Net metin küçük yazılar, Düşük veri kısıtlı ağlar içindir.
+Otomatik profil genel kullanım, Net metin küçük yazılar, Düşük veri (30 FPS hedefi, 720p'ye
+kadar ölçekleme) kısıtlı ağlar içindir; diğer profiller çözünürlüğü korur.
 Hedef FPS gerçek FPS garantisi değildir. Son cihazlar ve favoriler onayı atlatmaz.
 F11 tam ekranı değiştirir. Ctrl+Alt+Shift+Boşluk uzak girdiyi bırakır, izlemeye ve
 pencere moduna döner. Kontrolün bekleme nedeni oturum başlığında gösterilir.
 Dosya başına 512 MB, kuyrukta en fazla 20 dosya ve her dosyada ayrı alıcı onayı vardır.
 
+Setup sihirbazı Türkçe/English dil seçimi, lisans onayı, hedef klasör ve isteğe bağlı masaüstü
+kısayolu sunar; güncelleme kurulumlarında kısayol sayfası gizlenir ve mevcut kısayol korunur.
+Başlat Menüsü kısayolu otomatik eklenir, kurulum sonunda uygulama hemen başlatılabilir ve
+kaldırma yerel uygulama verilerini silmez.
+
 ## Bu klasörde ne var?
 
 src uygulama kodu; assets logo kaynakları; scripts kaynak/paket/imza araçları;
-package.json ve package-lock.json tekrar kurulabilir bağımlılıklar; .github gelecekteki
-kaynak/derleme iş akışlarıdır. Güvenlik, gizlilik ve lisans belgeleri korunur.
+package.json ve package-lock.json tekrar kurulabilir bağımlılıklar; .github kaynak/derleme
+iş akışlarıdır. Güvenlik, gizlilik ve lisans belgeleri korunur.
 Güncel setup ve paket içeriği dist/1.0.0-beta.1 altındadır; kaynak deposuna girmez.
 Kalıcı test kaynakları, eski karşılaştırma notu ve editör önerileri yoktur.
 Geliştirme için yeniden kurulan node_modules sürüm kontrolüne veya site paketine girmez.

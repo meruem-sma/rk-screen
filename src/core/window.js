@@ -20,4 +20,14 @@ function fitWindow(area, desired = {}) {
     ),
   };
 }
-module.exports = { fitWindow };
+// Only an explicitly requested connected display may become a coordinate target.
+function findDisplay(displays, displayId) {
+  const id = displayId === undefined || displayId === null ? '' : String(displayId).trim();
+  if (!id || !Array.isArray(displays)) return null;
+  return (
+    displays.find(
+      (item) => item?.id !== undefined && item?.id !== null && String(item.id) === id,
+    ) || null
+  );
+}
+module.exports = { fitWindow, findDisplay };

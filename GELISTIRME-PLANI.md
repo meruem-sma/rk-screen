@@ -1,8 +1,8 @@
 # RK Screen — güvenilir bağlantı ve kullanım planı
 
-Tarih: 16 Ekim 2026. Durum: ilk uygulama adımı yerel kaynakta hazır; A0/A1/A2 kısmen uygulandı, saha kabulü ve diğer aşamalar sürüyor.
+Tarih: 16 Ekim 2026; son güncelleme: 18 Aralık 2026. Durum: güncel yapı `20261218.1`; A0/A1/A2 kısmen uygulandı, saha kabulü, TURN ve diğer aşamalar sürüyor.
 
-Başlangıç: `1.0.0-beta.1`, yerel yapı `20261016.2`. Son yerel durum belgesine göre genel indirme `20261016.1`; bu plan hazırlanırken canlı indirme tekrar denetlenmedi veya değiştirilmedi.
+Başlangıç: `1.0.0-beta.1`, yerel yapı `20261016.2`. 16 Ekim 2026'da `20261016.3`, 27 Kasım 2026'da `20261127.1`, 18 Aralık 2026'da `20261218.1` paketlendi; GitHub indirme kaydı (`meruem-sma/rk-screen-downloads`) `20261218.1`'i gösterecek şekilde yenilendi. 18 Aralık 2026 sabahı canlı site denetlendi: `rkscreen.com.tr` hâlâ eski siteyi (20261016.3 içeriği) sunuyor; yeni 17 dosyalık site (`../rk-screen-web/`) ve `../RK-Screen-Site.zip` InfinityFree'ye yüklenmedi. Yerel kaynakta `20261127.1` sonrası yapılan katı ekran kimliği ve etiket düzeltmeleri `20261218.1` setup'ına dahil edildi.
 
 ## 1. Ürün hedefi ve kapsam
 
@@ -18,40 +18,40 @@ Bu belge uygulama kodunu, bağımlılıkları veya yayın dosyalarını değişt
 
 ## 2. İncelenen yapı ve mevcut kanıt
 
-| Alan | Kaynaklar | Mevcut durum |
-| --- | --- | --- |
-| Ana süreç ve Windows girdisi | `src/main.js`, `src/preload.js`, `src/input/injector.js`, `src/input/packets.js` | IPC/rol/izin kontrolleri ve Windows SendInput var. Bazı reddedilen girdiler yalnızca `false` döndürüyor. |
-| Oturum ve ağ | `src/renderer.js`, `src/core/session.js`, `src/core/ice.js`, `src/core/network-check.js`, `src/core/transport.js` | PeerJS, WebRTC, genel STUN, isteğe bağlı TURN, canlı konum ve güvenilir girdi kanalları var. Çalışan varsayılan TURN yok. |
-| İmleçler | `src/core/pointer.js`, `src/cursor-overlay.js`, `src/cursor-view.js`, `src/renderer.js` | İki görsel işaretçi ve ekran sahibine öncelik var. Görünürlük/öncelik koşulları gerçek kullanımda ayrıca doğrulanmalı. |
-| Görüntü | `src/core/video.js`, `src/core/transport.js`, `src/renderer.js` | Profil, bitrate tavanı, çözünürlük/FPS uyarlaması ve alıcı FPS/kayıp ölçümü var. Kodlama/çözme süresiyle uçtan uca neden ayrımı eksik. |
-| Dosya | `src/core/file-sender.js`, `src/core/file-store.js`, `src/core/transfer.js`, `src/renderer.js` | 32 KiB ham parçalar, Base64 taşıma, sekiz parçalık pencere, onay, SHA-256 ve geçici dosya var. Kopmadan devam yok. |
-| Tanılama ve güncelleme | `src/core/diagnostics.js`, `src/core/errors.js`, `src/core/updates.js` | Sınırlı rapor, açıklamalı bazı hatalar ve sürüm/yapı kontrolü var. Güncelleme denetimi kurulumun doğrulandığı anlamına gelmez. |
-| Paketleme | `scripts/`, `package.json`, `.github/workflows/` | x64 NSIS setup adayı üretimi, paket denetimi ve ayrı imza politikası var. İmzasız beta yolu mevcut. |
-| Web | Çalışma alanındaki iki site ZIP'i | Hazır hosting paketi ile geliştirme kaynak arşivi ayrı. Web kaynakları açık klasör halinde değil. |
+| Alan                         | Kaynaklar                                                                                                         | Mevcut durum                                                                                                                                                                                                                                                                                          |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ana süreç ve Windows girdisi | `src/main.js`, `src/preload.js`, `src/core/window.js`, `src/input/injector.js`, `src/input/packets.js`            | IPC/rol/izin kontrolleri ve Windows SendInput var; girdi sonuçları türlenmiş neden kodu döndürüyor. 20261127.1'de ekran boyutları fiziksel piksel döndürülüyor; 20261218.1'de boş veya bağlı olmayan ekran kimliğini reddeden katı kontrol (`findDisplay`) paketlendi.                                |
+| Oturum ve ağ                 | `src/renderer.js`, `src/core/session.js`, `src/core/ice.js`, `src/core/network-check.js`, `src/core/transport.js` | PeerJS, WebRTC, genel STUN, isteğe bağlı TURN, canlı konum ve güvenilir girdi kanalları var. Çalışan varsayılan TURN yok.                                                                                                                                                                             |
+| İmleçler                     | `src/core/pointer.js`, `src/cursor-overlay.js`, `src/cursor-view.js`, `src/renderer.js`                           | İki görsel işaretçi ve ekran sahibine öncelik var. 20261127.1: 3 px hareket eşiği, 5 px enjekte toleransı, 800 ms yerel öncelik, 4.000 ms katman gizlenmesi. Görünürlük/öncelik koşulları gerçek kullanımda ayrıca doğrulanmalı.                                                                      |
+| Görüntü                      | `src/core/video.js`, `src/core/transport.js`, `src/renderer.js`                                                   | Profil, bitrate tavanı, FPS uyarlaması ve alıcı FPS/kayıp ölçümü var. 20261127.1: fiziksel piksel yakalama, 20/16/25/4/28 Mbps tavanlar; çözünürlük ölçeklemesi yalnızca Düşük veri profilinde. Kodlama/çözme süresiyle uçtan uca neden ayrımı eksik.                                                 |
+| Dosya                        | `src/core/file-sender.js`, `src/core/file-store.js`, `src/core/transfer.js`, `src/renderer.js`                    | 32 KiB ham parçalar, Base64 taşıma, sekiz parçalık pencere, onay, SHA-256 ve geçici dosya var. Kopmadan devam yok.                                                                                                                                                                                    |
+| Tanılama ve güncelleme       | `src/core/diagnostics.js`, `src/core/errors.js`, `src/core/updates.js`                                            | Sınırlı rapor, açıklamalı bazı hatalar ve sürüm/yapı kontrolü var. Güncelleme denetimi kurulumun doğrulandığı anlamına gelmez.                                                                                                                                                                        |
+| Paketleme                    | `scripts/`, `package.json`, `build/installer.nsh`, `.github/workflows/`                                           | x64 NSIS setup üretimi (`dist/<sürüm>`), paket denetimi, özel TR/EN sihirbaz sayfası, lisans sayfaları ve ayrı imza politikası var. İmzasız beta yolu mevcut.                                                                                                                                         |
+| Web                          | `../rk-screen-web/`, `../RK-Screen-Site.zip`                                                                      | Site baştan yazıldı: 17 dosya, ZIP'le birebir aynı, `20261218.1`. Inline script/style yok, CSP uyumlu; Electron ile masaüstü (1440×900) ve mobil (390×844) render + etkileşim kontrolü geçti. Canlı site 18 Aralık 2026 sabahı hâlâ eski yapıdaydı (`20261016.3`); InfinityFree'ye yükleme yapılmadı. |
 
-Önceki turda gözlenen sayısal davranışlar:
+Önceki turlarda gözlenen sayısal davranışlar (`20261016.3` ve öncesi; tarihsel):
 
-- Yerel fare hareketi uzak girdiyi 1.200 ms bekletiyor; yeni hareket süreyi yeniliyor. Bu tasarlanmış öncelik davranışı, tek başına bir hata kanıtı değil. Kullanıcıya anlatımı ve geçişleri sorun yaratabilir.
-- Süren ağ darboğazı bildirimlerinde Akıcı profil hedefi 60 → 30 → 15 → 8 FPS olabiliyor. Bu sayıların görülmesi gerçek ağda aynı performansın ölçüldüğü anlamına gelmez.
+- Yerel fare hareketi uzak girdiyi 1.200 ms bekletiyordu; yeni hareket süreyi yeniliyordu. `20261127.1`'de süre 800 ms'ye, hareket eşiği 3 px'e, enjekte hareket toleransı 5 px'e çekildi. Bu tasarlanmış öncelik davranışı tek başına bir hata kanıtı değil; kullanıcıya anlatımı ve geçişleri sorun yaratabilir.
+- Süren ağ darboğazı bildirimlerinde Akıcı profil hedefi 60 → 30 → 15 → 8 FPS olabiliyor (kademeler `20261127.1`'de aynı). Bu sayıların görülmesi gerçek ağda aynı performansın ölçüldüğü anlamına gelmez.
 - Görüntüye boş upload kalmadığında dosya bütçesi 64 kbit/s'ye düşebiliyor. Önceki ekrandaki yaklaşık 9 KB/s ile aynı büyüklükte; o olayın kesin nedeni henüz bilinmiyor.
 - Dosya hızı üst sınırı 16 Mbit/s; ham uçuş penceresi 256 KiB. Base64 ham veriyi yaklaşık üçte bir büyütüyor.
-- Tam ekran düğmesi/F11 var; giriş/çıkış olaylarıyla ayrı durum senkronizasyonu yok. ResizeObserver ve pencere boyutu dinleyicisi zaten var; sıfırdan eklenmiş gibi ele alınmayacak.
+- Tam ekran düğmesi/F11 var; giriş/çıkış olaylarıyla durum senkronizasyonu `20261016.3`'te eklendi. ResizeObserver ve pencere boyutu dinleyicisi zaten var; sıfırdan eklenmiş gibi ele alınmayacak.
 - Pencere/viewport odağı kaybolunca girdiyi bırakma kodu zaten var. Bunun tüm Windows geçişlerinde doğru çalıştığı henüz kanıtlanmış değil.
 
 Önceki temizlikten önce geçen kontroller tarihsel kanıttır. Kullanıcının isteğiyle otomatik işlev testi kaynakları silindi. Mevcut `check:source` yalnızca sözdizimini kontrol eder. Bu plan bunları sessizce geri eklemeyi öngörmez; kabul senaryoları elle uygulanır, sonuçlar yapı numarasıyla bu belgeye kısa kayıt olarak eklenir. Geçici ölçüm dosyaları dağıtıma konmaz.
 
 ## 3. Araştırmadan çıkan kararlar
 
-| İncelenen kaynak | Gözlem | RK Screen için karar |
-| --- | --- | --- |
-| AnyDesk ekran ayarları [K1] | Kalite, görüntüye sığdırma ve uzak imleç görünürlüğü ayrı tercihler. | İzleme, işaretleme ve kontrol açıkça ayrılacak; imleç görünürlüğü kontrol iznine bağlanmayacak. |
-| RustDesk odak şikâyeti [K2] | Kullanıcılar başka pencereye geçtikten sonra uzak girdinin sürmesini bildiriyor. Bu bizim Windows hatamızın kanıtı değil. | Sohbet, dosya seçici, Alt+Tab ve odak kaybında girdinin durması kabul senaryosu olacak. |
-| RustDesk DPI/pencere çalışması [K3] | Tam ekran ve ekran ölçülerinin güncellenmesi birlikte ele alınıyor. | Tam ekran sonrası güncel görüntü alanı hesaplanacak; eski koordinatla tıklama gönderilmeyecek. |
-| RustDesk dosya hızı tartışması [K4] | Kullanıcılar hız sınırları ve yerel/uzak bağlantılardaki farklı sonuçlardan şikâyetçi. | Sabit üst sınırı körlemesine yükseltmek yerine görüntü ve dosya birlikte ölçülecek. |
-| WebRTC istatistik standardı [K5] | Kodlama, çözme, donma ve kuyrukla ilgili ölçümler tanımlı; her alan her cihazda bulunmayabilir. | Eksik ölçüm sıfır sayılmayacak; CPU, alıcı ve ağ darboğazları ayrılacak. |
-| WebRTC dosya örneği [K6] | DataChannel üzerinden dosya taşıma için başvuru örneği. | İkili veri ve gönderim tamponuna göre akış kontrolü, mevcut güvenlik sınırları korunarak değerlendirilecek. |
-| WebRTC TURN ve coturn [K7–K8] | Doğrudan bağlantının mümkün olmadığı ağlarda aktarma gerekir. | STUN, TURN yerine sayılmayacak; bağlantı rotası gerçek relay adayıyla doğrulanacak. |
-| Microsoft SendInput [K9] | Windows bütünlük düzeyi, girdi enjeksiyonunu sınırlar. | İzin sorunu, yerel öncelik ve Windows yetki engeli ayrı açıklanacak. |
+| İncelenen kaynak                    | Gözlem                                                                                                                    | RK Screen için karar                                                                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| AnyDesk ekran ayarları [K1]         | Kalite, görüntüye sığdırma ve uzak imleç görünürlüğü ayrı tercihler.                                                      | İzleme, işaretleme ve kontrol açıkça ayrılacak; imleç görünürlüğü kontrol iznine bağlanmayacak.             |
+| RustDesk odak şikâyeti [K2]         | Kullanıcılar başka pencereye geçtikten sonra uzak girdinin sürmesini bildiriyor. Bu bizim Windows hatamızın kanıtı değil. | Sohbet, dosya seçici, Alt+Tab ve odak kaybında girdinin durması kabul senaryosu olacak.                     |
+| RustDesk DPI/pencere çalışması [K3] | Tam ekran ve ekran ölçülerinin güncellenmesi birlikte ele alınıyor.                                                       | Tam ekran sonrası güncel görüntü alanı hesaplanacak; eski koordinatla tıklama gönderilmeyecek.              |
+| RustDesk dosya hızı tartışması [K4] | Kullanıcılar hız sınırları ve yerel/uzak bağlantılardaki farklı sonuçlardan şikâyetçi.                                    | Sabit üst sınırı körlemesine yükseltmek yerine görüntü ve dosya birlikte ölçülecek.                         |
+| WebRTC istatistik standardı [K5]    | Kodlama, çözme, donma ve kuyrukla ilgili ölçümler tanımlı; her alan her cihazda bulunmayabilir.                           | Eksik ölçüm sıfır sayılmayacak; CPU, alıcı ve ağ darboğazları ayrılacak.                                    |
+| WebRTC dosya örneği [K6]            | DataChannel üzerinden dosya taşıma için başvuru örneği.                                                                   | İkili veri ve gönderim tamponuna göre akış kontrolü, mevcut güvenlik sınırları korunarak değerlendirilecek. |
+| WebRTC TURN ve coturn [K7–K8]       | Doğrudan bağlantının mümkün olmadığı ağlarda aktarma gerekir.                                                             | STUN, TURN yerine sayılmayacak; bağlantı rotası gerçek relay adayıyla doğrulanacak.                         |
+| Microsoft SendInput [K9]            | Windows bütünlük düzeyi, girdi enjeksiyonunu sınırlar.                                                                    | İzin sorunu, yerel öncelik ve Windows yetki engeli ayrı açıklanacak.                                        |
 
 Bu kaynaklar tasarım girdisidir. Başka ürünün hata kaydı bizdeki kök nedeni kanıtlamaz; başka ürünün pazarlama değeri bizim performans ölçümümüz değildir.
 
@@ -59,16 +59,16 @@ Bu kaynaklar tasarım girdisidir. Başka ürünün hata kaydı bizdeki kök nede
 
 P0: güvenilir kontrol ve yayın öncesi engeller. P1: performans ve kullanım. P2: temel davranışlar doğrulandıktan sonraki özellikler.
 
-| Sıra | İş | Öncelik | Bağımlılık | Bitmiş sayılması için |
-| --- | --- | --- | --- | --- |
-| A0 | Tekrarlanabilir başlangıç ölçümü | P0 | Yok | Aynı yapıda iki cihaz raporu ve sorunun tekrarı |
-| A1 | Kontrol durumları ve iki imleç | P0 | A0 | İzin/öncelik/odak geçişlerinde doğru kontrol ve görünürlük |
-| A2 | Tam ekran ve DPI | P0 | A1 | Tekrarlı geçişlerde doğru odak ve tıklama konumu |
-| A3 | Farklı ağlar ve toparlanma | P0 | A0; altyapı bulunması | Doğrudan ve zorunlu aktarma senaryolarının ayrı geçmesi |
-| A4 | Görüntü/FPS uyarlaması | P1 | A0, A1 | Hareketli içerikte ölçülmüş akıcılık ve okunabilirlik |
-| A5 | Dosya aktarımı | P1 | A0, A4 | Sağlam bütünlük, belirgin hız kazanımı, kontrolü bozmama |
-| A6 | Güvenlik, hata ve kullanım bütünlüğü | P0/P1 | A1–A5 boyunca | İzin sınırlarının korunması ve açıklanabilir başarısızlık |
-| A7 | Kurulum, indirme ve site paketi | P0 | Zorunlu kabul senaryoları | Doğrulanmış setup, tutarlı yapı/hash ve hazır web ZIP'i |
+| Sıra | İş                                   | Öncelik | Bağımlılık                | Bitmiş sayılması için                                      |
+| ---- | ------------------------------------ | ------- | ------------------------- | ---------------------------------------------------------- |
+| A0   | Tekrarlanabilir başlangıç ölçümü     | P0      | Yok                       | Aynı yapıda iki cihaz raporu ve sorunun tekrarı            |
+| A1   | Kontrol durumları ve iki imleç       | P0      | A0                        | İzin/öncelik/odak geçişlerinde doğru kontrol ve görünürlük |
+| A2   | Tam ekran ve DPI                     | P0      | A1                        | Tekrarlı geçişlerde doğru odak ve tıklama konumu           |
+| A3   | Farklı ağlar ve toparlanma           | P0      | A0; altyapı bulunması     | Doğrudan ve zorunlu aktarma senaryolarının ayrı geçmesi    |
+| A4   | Görüntü/FPS uyarlaması               | P1      | A0, A1                    | Hareketli içerikte ölçülmüş akıcılık ve okunabilirlik      |
+| A5   | Dosya aktarımı                       | P1      | A0, A4                    | Sağlam bütünlük, belirgin hız kazanımı, kontrolü bozmama   |
+| A6   | Güvenlik, hata ve kullanım bütünlüğü | P0/P1   | A1–A5 boyunca             | İzin sınırlarının korunması ve açıklanabilir başarısızlık  |
+| A7   | Kurulum, indirme ve site paketi      | P0      | Zorunlu kabul senaryoları | Doğrulanmış setup, tutarlı yapı/hash ve hazır web ZIP'i    |
 
 A3 için altyapı yoksa diğer yerel işler sürer; aktarma işi tamamlandı diye işaretlenmez. Süre ve hız tahminleri ilk ölçümden önce gerçek sonuç gibi yazılmaz.
 
@@ -76,7 +76,7 @@ A3 için altyapı yoksa diğer yerel işler sürer; aktarma işi tamamlandı diy
 
 - [ ] İki cihazda sürüm, yapı, Windows sürümü, CPU/GPU, ekran çözünürlüğü/DPI, uyumluluk modu ve seçilen profil kaydedilsin.
 - [ ] Görüntü, dosya ve girdi bağlantıları ayrı olduğundan her birinin rotası/RTT'si ayrı ölçülsün. Veri kanalının gecikmesi medya gecikmesi gibi sunulmasın.
-- [ ] Gönderilen/çözülen/gösterilen FPS, kodlama/çözme süresi, kare kaybı, donma süresi, bitrate ve gönderim kuyruğu ölçümleri desteklendiği ölçüde eklensin. Yerel `20261016.3`: gönderilen FPS, kare başına kodlama/çözme süresi, jitter tampon beklemesi ve atılan kare sayısı eklendi; gösterilen FPS ve tüm oturum özeti henüz yok.
+- [ ] Gönderilen/çözülen/gösterilen FPS, kodlama/çözme süresi, kare kaybı, donma süresi, bitrate ve gönderim kuyruğu ölçümleri desteklendiği ölçüde eklensin. Yerel `20261016.3`: gönderilen FPS, kare başına kodlama/çözme süresi, jitter tampon beklemesi ve atılan kare sayısı eklendi. `20261127.1`: fiziksel piksel yakalama, profil/bitrate güncellemeleri ve protokol uyuşmazlığında anında uyarı eklendi; gösterilen FPS ve tüm oturum özeti henüz yok.
 - [ ] Hedef FPS ile gerçek FPS arayüzde ayrı kalsın. `requestVideoFrameCallback` ile gösterim ölçümü, RTP ölçümüyle aynı şey sayılmasın.
 - [ ] Girdi için gönderildi/alındı/Windows'a uygulandı/reddedildi ayrımı tasarlansın. Girdi onay süresi, fiziksel ekranda görülen yanıt süresi diye sunulmasın.
 - [ ] Rapor süre, örnek sayısı ve yüzde 95 gecikme değerini içersin; mevcut 120 olaylık tampon uzun oturum özetini kaybetmesin.
@@ -92,7 +92,7 @@ Durumlar: `izleme`, `işaretleme`, `kontrole hazır`, `uzak kontrol`, `yerel kul
 
 - [x] Ana süreç yetkili karar noktası olmaya devam etsin; arayüz yazısı yetki vermesin. Yerel izin/görüntü/bozuk paket kapıları doğrulandı; bağımsız güvenlik denetimi değildir.
 - [x] `api.input()` sonucu türlenmiş neden koduyla işlensin. Kalıcı kontrol durumu ayrı güvenilir kanala taşındı; eski imleç paketi daha yeni kontrol durumunu geri alamıyor. Rapor girdi nedenini ve yerel IPC uygulama süresini içeriyor; bu ağ/uçtan uca gecikme ölçümü değil.
-- [ ] Mevcut 1.200 ms yerel öncelik, cihaz ölçümüyle değerlendirilsin. Hareket gürültüsü/touchpad titreşimi yüzünden süresiz bekleme oluşmaması incelensin. Koruma sırf kontrol çalışsın diye kaldırılmasın.
+- [ ] Mevcut 800 ms yerel öncelik (`20261127.1`; önceki yapıda 1.200 ms), cihaz ölçümüyle değerlendirilsin. Hareket gürültüsü/touchpad titreşimi yüzünden süresiz bekleme oluşmaması incelensin. Koruma sırf kontrol çalışsın diye kaldırılmasın.
 - [ ] İleride yerel girdi ayrımı için Windows kaynak işaretleri/hook yaklaşımı gerekirse önce küçük teknik deneme ve temiz kapanış doğrulansın. GetCursorPos karşılaştırmasının yerel klavyeyi tek başına tanımadığı dikkate alınsın.
 - [ ] Yerel kullanıcı kontrolü aldığında uzak tuş/düğmeler bırakılsın. Beklemede kalan tıklamalar sonradan topluca uygulanmasın; devam için yeni kullanıcı eylemi gereksin.
 - [ ] Sürükleme, tuş basılı tutma, hareket ve tıklamanın farklı kanallardan gelmesi için sıra/oturum anahtarı tutarlılığı korunsun. Yoğun girdi kanalı sessizce tuş kaybetmesin; kontrollü bırakma ve görünür hata uygulasın.
@@ -134,7 +134,7 @@ Kabul: farklı iki internet, mobil hotspot ve UDP kısıtlı senaryo ayrı kayde
 - [ ] Kötüleşme/iyileşme için ayrı eşikler ve bekleme süreleri olsun; bitrate/çözünürlük/FPS ileri geri zıplamasın. Toparlanma başlangıç profiline dönebilsin.
 - [ ] 4K görüntüyü sonradan küçültmek yakalama yükünün tamamını kaldırmaz. Gerekirse yakalama çözünürlüğü de güvenli yeniden kurulumla azaltılsın; kaynak koordinatları doğru kalsın.
 - [ ] Alıcıdaki yavaş çözme ve kare gösterme de geri bildirim versin. Donanım kodlama desteği cihazda doğrulansın; tüm cihazlara tek codec zorlanmasın.
-- [ ] Uyumluluk modundaki 30 FPS sınırı korunup açıkça gösterilsin. Düşük cihazda 60 FPS zorlanmasın; okunabilir 720p/30 veya 15 FPS geri dönüşü ölçülsün.
+- [ ] Uyumluluk modundaki 30 FPS sınırı korunup açıkça gösterilsin. Düşük cihazda 60 FPS zorlanmasın; Düşük veri profilindeki 720p/30 veya 15 FPS geri dönüşü ölçülsün (diğer profiller çözünürlüğü korur).
 
 Kabul hedefi: yeterli CPU/GPU ve boş upload bulunan referans iki cihazda 1080p hareketli içerikte 5 dakikalık ölçümde 1 saniyelik pencerelerin en az %95'i 55 FPS veya üstü; 1 saniyeyi aşan beklenmedik donma 0. Hedef tutmazsa sonuç yazılır, 60 FPS kararlı ilan edilmez. Durağan ekran bu FPS kabulüne dahil edilmez.
 
@@ -168,28 +168,28 @@ Sonraki özellikler (P2): güvenli aktarım devamı, kısa süreli çizim/işare
 
 Başlangıç kararı: mevcut Electron/WebRTC/Koffi yapısında ölçülebilir düzeltme. Yeni dile geçiş kontrol odağı, NAT, Windows izinleri ve bant genişliği sorunlarını kendiliğinden çözmez.
 
-| Seçenek | Karar |
-| --- | --- |
-| WebRTC'nin yerleşik DataChannel/istatistikleri | Önce mevcut olanaklar kullanılacak; ek paket zorunlu değil. |
-| coturn [K8] | Altyapı adayı; masaüstüne npm paketi eklemekle aktarma hizmeti kurulmuş olmaz. |
-| Deskreen [K11] | Ekran paylaşımı/arayüz yaklaşımı için başvuru; RK Screen'in kontrol motorunun yerine hazır çözüm sayılmaz. |
-| RustDesk kaynakları [K2–K4, K12] | Mimari ve hata senaryoları incelenir. Kod alınacaksa AGPL lisansının mevcut MIT projeye etkisi değerlendirilmeden kopyalanmaz. |
-| Yeni native yakalama/kodlama bileşeni | A4 ölçümü mevcut motoru gerçekten sınır olarak gösterirse küçük prototiple değerlendirilir. Şimdi tam yeniden yazım yok. |
+| Seçenek                                        | Karar                                                                                                                          |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| WebRTC'nin yerleşik DataChannel/istatistikleri | Önce mevcut olanaklar kullanılacak; ek paket zorunlu değil.                                                                    |
+| coturn [K8]                                    | Altyapı adayı; masaüstüne npm paketi eklemekle aktarma hizmeti kurulmuş olmaz.                                                 |
+| Deskreen [K11]                                 | Ekran paylaşımı/arayüz yaklaşımı için başvuru; RK Screen'in kontrol motorunun yerine hazır çözüm sayılmaz.                     |
+| RustDesk kaynakları [K2–K4, K12]               | Mimari ve hata senaryoları incelenir. Kod alınacaksa AGPL lisansının mevcut MIT projeye etkisi değerlendirilmeden kopyalanmaz. |
+| Yeni native yakalama/kodlama bileşeni          | A4 ölçümü mevcut motoru gerçekten sınır olarak gösterirse küçük prototiple değerlendirilir. Şimdi tam yeniden yazım yok.       |
 
 Yeni bağımlılık için bakım durumu, lisans, Windows x64 paketi, güvenlik geçmişi, kurulum boyutu ve ölçülmüş yarar kontrol edilir. Kütüphane eklemek tek başına tamamlanma ölçütü değildir.
 
 ## 13. Kabul matrisi ve kayıt yöntemi
 
-| Eksen | En az uygulanacak senaryolar |
-| --- | --- |
-| Cihaz | Düşük güçlü/entegre GPU ve güçlü cihaz; gönderen/alıcı rolleri ters çevrilmiş |
-| Windows | Desteklenen Windows 10/11 x64; normal hesap ve yönetici pencere sınırı |
-| Ekran | 1366×768, 1080p, mümkünse 4K; karma DPI, çift monitör, negatif koordinat |
-| Ağ | Aynı LAN, farklı iki internet, hotspot, zorunlu TURN; kontrollü gecikme/kayıp/kısıt |
-| İçerik | Durağan küçük metin, kaydırma, pencere sürükleme ve hareketli içerik |
-| Geçiş | Tam ekran, Alt+Tab, sohbet, dosya seçici, monitör geçişi, uyku/uyanma |
-| Süre | Başlangıç için 30 dakika; bellek/kuyruk sınırsız büyümemeli |
-| Dosya | Küçük/büyük/boş dosya, ret, iptal, kopma, bozuk veri ve disk hatası |
+| Eksen   | En az uygulanacak senaryolar                                                        |
+| ------- | ----------------------------------------------------------------------------------- |
+| Cihaz   | Düşük güçlü/entegre GPU ve güçlü cihaz; gönderen/alıcı rolleri ters çevrilmiş       |
+| Windows | Desteklenen Windows 10/11 x64; normal hesap ve yönetici pencere sınırı              |
+| Ekran   | 1366×768, 1080p, mümkünse 4K; karma DPI, çift monitör, negatif koordinat            |
+| Ağ      | Aynı LAN, farklı iki internet, hotspot, zorunlu TURN; kontrollü gecikme/kayıp/kısıt |
+| İçerik  | Durağan küçük metin, kaydırma, pencere sürükleme ve hareketli içerik                |
+| Geçiş   | Tam ekran, Alt+Tab, sohbet, dosya seçici, monitör geçişi, uyku/uyanma               |
+| Süre    | Başlangıç için 30 dakika; bellek/kuyruk sınırsız büyümemeli                         |
+| Dosya   | Küçük/büyük/boş dosya, ret, iptal, kopma, bozuk veri ve disk hatası                 |
 
 Kontrollü ağ bozulması yalnızca ayrılmış denemede uygulanır; kullanıcının normal ağı/korumaları değiştirilmez. Sanal veya aynı cihazdaki iki istemci, gerçek farklı ağ kabulünün yerine geçmez.
 
@@ -204,21 +204,28 @@ Bu bölüm geliştirmelerden sonra uygulanır; plan dosyasının hazırlanması 
 3. Mevcut araçlarla setup adayı üret; normal kullanıcı kurulumu, eski kuruluma yükseltme, çalıştırma, kaldırma ve yeniden kurmayı doğrula. Gerçek Windows imzası yoksa imzalı veya uyarısız diye sunma.
 4. Yeni aday doğrulanmadan çalışan son dosyayı silme. Yayın geçişinde kısa süreli geri dönüş kopyasını koru; doğrulanmış yeni indirme aktif olduktan sonra yalnızca açıkça eski RK Screen çıktıları temizlenir. Git geçmişi ve kullanıcı dosyaları silinmez.
 5. GitHub setup dosyası, `release.json`, SHA-256 ve boyut birbiriyle eşleşsin. Aynı sürümde yapı değişikliği uygulama içi denetimde görülsün. Güncelleme denetimi otomatik kurulum diye anlatılmasın.
-6. Site kaynak ZIP'ini geliştirme için aç; hazır `RK-Screen-Site.zip` yalnızca htdocs dosyaları içersin. Kaynak/test/araç/anahtar/kurulum EXE'si hosting ZIP'ine girmesin.
+6. Site kaynakları `../rk-screen-web/` klasöründe açık; hazır `../RK-Screen-Site.zip` yalnızca `htdocs` dosyalarını (17 dosya, `.htaccess` dahil) içersin ve kaynak klasörüyle birebir eşleşsin. Kaynak/test/araç/anahtar/kurulum EXE'si hosting ZIP'ine girmesin.
 7. Site düğmesi doğrulanmış GitHub setup adresini kullansın; kurulum dosyası InfinityFree'ye konmasın. CSS/görsel yolları, mobil görünüm, HTTPS ve indirilen gerçek dosyanın hash'i kontrol edilsin. SSL özel anahtarı hiçbir arşive girmez.
-8. Aynı URL'deki eski önbellek riskine karşı yapı/hash içeren indirme adresi ve site varlık sürümlemesi uygulansın. ZIP'i hazırlamak canlı siteyi güncellemez; yükleme sonrası canlı kontrol ayrı kaydedilir.
+8. Aynı URL'deki eski önbellek riskine karşı yapı/hash içeren indirme adresi ve site varlık sürümlemesi uygulansın. ZIP'i hazırlamak canlı siteyi güncellemez; yükleme sonrası canlı kontrol ayrı kaydedilir. 18 Aralık 2026 denetimi (yükleme öncesi): canlı site hâlâ eski yapıda (`20261016.3`), yeni yollar 404; yükleme yapılmadı. Yeni site `?v=20261218.1` ve `?rk=db842952d5a5c612` kullanır; ZIP kaynak klasörle birebir eşleşir.
 
 Yayın engelleri: izinsiz/yanlış hedefli girdi, takılı tuş, bozuk dosyanın tamamlandı görünmesi, kaçışı olmayan tam ekran, karışmış yapı/hash ve çözülemeyen kritik güvenlik hatası. Altyapı/ölçüm eksikleri saklanarak tamamlandı denmez.
 
 ## 15. İlerleme kaydı
 
-| Tarih | İş | Sonuç | Sonraki adım |
-| --- | --- | --- | --- |
-| 16 Ekim 2026 | Mevcut kaynaklar ve birincil internet kaynaklarıyla plan | Plan hazır; uygulama/paket/site değişmedi | A0 başlangıç ölçümü ve A1 kontrol/iki imleç |
-| 16 Ekim 2026 | Yerel yapı `20261016.3` — ilk uygulama | Türlenmiş girdi sonucu, güvenilir kontrol durumu, titreşim filtresi, iki işaretçi görünürlüğü, tam ekran olayları/acil çıkış ve temel kodlama/çözme ölçümleri | Gerçek iki cihaz kabulü; A3 altyapı ve A4/A5 ölçüme dayalı geliştirmeler |
-| 16 Ekim 2026 | Kullanıcının isteğiyle aynı Beta 1'in dağıtımını yenileme | `20261016.3` setup ve genel SHA-256 doğrulandı; GitHub güncelleme kaydı/sürüm notları yenilendi, eski setup kaldırıldı; 14 dosyalık site ZIP'i hazır | Kullanıcının InfinityFree yüklemesi ve saha/kurulum kabulü; A3/A4/A5 tamamlandı sayılmaz |
+| Tarih          | İş                                                                                                          | Sonuç                                                                                                                                                                                                                                                          | Sonraki adım                                                                                                                                                                 |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 16 Ekim 2026   | Mevcut kaynaklar ve birincil internet kaynaklarıyla plan                                                    | Plan hazır; uygulama/paket/site değişmedi                                                                                                                                                                                                                      | A0 başlangıç ölçümü ve A1 kontrol/iki imleç                                                                                                                                  |
+| 16 Ekim 2026   | Yerel yapı `20261016.3` — ilk uygulama                                                                      | Türlenmiş girdi sonucu, güvenilir kontrol durumu, titreşim filtresi, iki işaretçi görünürlüğü, tam ekran olayları/acil çıkış ve temel kodlama/çözme ölçümleri                                                                                                  | Gerçek iki cihaz kabulü; A3 altyapı ve A4/A5 ölçüme dayalı geliştirmeler                                                                                                     |
+| 16 Ekim 2026   | Kullanıcının isteğiyle aynı Beta 1'in dağıtımını yenileme                                                   | `20261016.3` setup ve genel SHA-256 doğrulandı; GitHub güncelleme kaydı/sürüm notları yenilendi, eski setup kaldırıldı; 14 dosyalık site ZIP'i hazır                                                                                                           | Kullanıcının InfinityFree yüklemesi ve saha/kurulum kabulü; A3/A4/A5 tamamlandı sayılmaz                                                                                     |
+| 27 Kasım 2026  | Yerel yapı `20261127.1` — fiziksel piksel yakalama, profil/CPU uyarlaması, iki imleç ve özel NSIS sihirbazı | Setup üretildi; yerel `dist/1.0.0-beta.1/` kayıtları ve site paketi yenilendi; `signed:false`, `installVerified:false`. Bu yapı için işlev testi kaydı yok                                                                                                     | Gerçek iki cihaz ve temiz Windows kurulum kabulü; A3/A4/A5 tamamlandı sayılmaz                                                                                               |
+| 2 Aralık 2026  | `bd70305` — kaynak NSIS lisans dosyalarındaki BOM kaldırıldı                                                | Yalnızca `build/license_tr.txt` ve `build/license_en.txt` değişti; electron-builder paketleme sırasında UTF-8 BOM'u kendisi ekler; yapı ve setup dosyası değişmedi                                                                                             | Sonraki paketlemede lisans sayfasının TR/EN metnini kontrol etmek                                                                                                            |
+| 18 Aralık 2026 | GitHub ve canlı site denetimi                                                                               | GitHub kaydı `20261127.1` (112.760.501 bayt, `3d04f845…`); canlı site hâlâ eski (`20261016.3`) ve yeni yollar 404; site ZIP'i kaynak klasörle birebir aynı                                                                                                     | Kullanıcının `RK-Screen-Site.zip` içeriğini `htdocs/` köküne yüklemesi ve yükleme sonrası doğrulama                                                                          |
+| 18 Aralık 2026 | Belgelerin senkronizasyonu ve `20261127.1` sonrası yerel düzeltmeler                                        | `session-begin`/`video-state` katı ekran kimliği (`findDisplay`); "Düşük veri · 30 FPS" etiketi; belgeler güncellendi; `check:source` 36 dosya                                                                                                                 | Sonraki paketlemede yapı numarasını artırıp setup/site/GitHub kayıtlarını birlikte yenilemek                                                                                 |
+| 18 Aralık 2026 | Yerel yapı `20261218.1` ve yeni site                                                                        | Setup 112.760.762 bayt, SHA-256 `db842952…`; `check:source` 36 dosya, `check-package` 34 dosya; `validateRelease` 20261127.1 → 20261218.1 algıladı; site baştan yazıldı (17 dosya, CSP/JS kapalı/Electron masaüstü+mobil testleri geçti); ZIP kaynakla birebir | GitHub release asset'lerini ve downloads repo kaydını yayınlamak; kullanıcının ZIP'i `htdocs/` köküne yükleyip canlıyı doğrulaması; gerçek iki cihaz ve temiz kurulum kabulü |
 
-Bu adımın doğrulaması: Electron 44.8.0 normal ve yazılım çizimli uyumluluk modunda; ana süreç izin/görüntü/eski paket kapıları, sanal Windows reddi ve yeniden deneme, 100 tıklama çifti, 50 tuş çifti, iki native/arayüz işaretçisi, eski kontrol revizyonunun reddi, 20 tam ekran giriş/çıkışı, hızlı ters yön isteği, F11, düğme, modal odak ve acil bırakma geçti. Windows'a gerçek fare/tuş gönderilmedi; protokol/aralık ölçümleri ayrıca bellekte doğrulandı. Kalıcı test kaynakları geri eklenmedi. Normal modun kapanışlarında GPU günlük mesajı tekrarlandı; uyumluluk modunda görülmedi. Kök neden doğrulanmadı; bütün sürücülerde giderildiği sonucu çıkarılmaz. Geçici deneme kaynakları/profilleri doğrulama sonrasında kaldırılır; geliştirme bağımlılıkları npm ile yeniden kuruldu.
+16 Ekim 2026 adımının doğrulaması (tarihsel): Electron 44.8.0 normal ve yazılım çizimli uyumluluk modunda; ana süreç izin/görüntü/eski paket kapıları, sanal Windows reddi ve yeniden deneme, 100 tıklama çifti, 50 tuş çifti, iki native/arayüz işaretçisi, eski kontrol revizyonunun reddi, 20 tam ekran giriş/çıkışı, hızlı ters yön isteği, F11, düğme, modal odak ve acil bırakma geçti. Windows'a gerçek fare/tuş gönderilmedi; protokol/aralık ölçümleri ayrıca bellekte doğrulandı. Kalıcı test kaynakları geri eklenmedi. Normal modun kapanışlarında GPU günlük mesajı tekrarlandı; uyumluluk modunda görülmedi. Kök neden doğrulanmadı; bütün sürücülerde giderildiği sonucu çıkarılmaz. Geçici deneme kaynakları/profilleri doğrulama sonrasında kaldırılır; geliştirme bağımlılıkları npm ile yeniden kuruldu.
+
+`20261218.1` doğrulaması: `npm run check:source` (36 JavaScript dosyası, sözdizimi), `npm run check-package` (34 güncel uygulama dosyası), `release:beta` çıktısı; setup boyutu/SHA-256, `latest.yml`, `app.asar` içindeki `1.0.0-beta.1` / `20261218.1`, `release.json` ve `validateRelease` güncelleme algısı; depoya eklenmeyen `node -e` ile `findDisplay` davranışı. Uygulama Electron ana süreci/arayüzü çalıştırılmadı; uygulama işlev testi eklenmedi. Site için ayrıca geçici doğrulama script'i ve Electron offscreen `BrowserWindow` ile masaüstü/mobil render, etkileşim, CSP ve JS kapalı içerik testleri yapıldı. `20261127.1` ve `20261218.1` işlev değişiklikleri gerçek iki cihazda henüz sınanmadı.
 
 ## Kaynaklar
 

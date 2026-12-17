@@ -22,7 +22,7 @@ const sender = new FileSender();
 const { validMessage, inputTypes, validVideoKey } = require('./core/session');
 const { cleanName, CursorOwnership } = require('./core/pointer');
 const { CursorOverlay } = require('./cursor-overlay');
-const { fitWindow } = require('./core/window');
+const { fitWindow, findDisplay } = require('./core/window');
 const { snapshot: controlSnapshot } = require('./core/control');
 const { applyInput } = require('./input/controller');
 const pointerOverlay = new CursorOverlay();
@@ -378,6 +378,13 @@ handle('save-diagnostics', async (events) => {
   );
   return true;
 });
+// Input coordinates must match the captured source. Reject an empty or
+// disconnected display id instead of silently falling back to another screen.
+function requireDisplay(displayId, message) {
+  const display = findDisplay(screen.getAllDisplays(), displayId);
+  if (!display) throw new Error(message);
+  return display;
+}
 handle('sources', async () => {
   const sources = await desktopCapturer.getSources({
     types: ['screen'],
@@ -407,14 +414,8 @@ handle('session-begin', async (options) => {
   if (session || !['host', 'controller'].includes(options?.role))
     throw new Error('Başka bir oturum açık.');
   let display = null;
-  if (options.role === 'host') {
-    const all = screen.getAllDisplays();
-    display =
-      all.find((d) => String(d.id) === String(options.displayId)) ||
-      screen.getPrimaryDisplay() ||
-      all[0];
-    if (!display) throw new Error('Seçili ekran bulunamadı.');
-  }
+  if (options.role === 'host')
+    display = requireDisplay(options.displayId, 'Seçili ekran bulunamadı.');
   // A failed release from the previous session must not carry into a new owner.
   injector?.releaseAll();
   const token = crypto.randomUUID();
@@ -443,12 +444,7 @@ handle('video-state', (token, options) => {
   const s = authorized(token);
   if (s.role !== 'host' || !validVideoKey(options?.videoKey))
     throw new Error('Geçersiz görüntü oturumu.');
-  const all = screen.getAllDisplays();
-  const display =
-    all.find((d) => String(d.id) === String(options.displayId)) ||
-    screen.getPrimaryDisplay() ||
-    all[0];
-  if (!display) throw new Error('Seçili ekran artık bağlı değil.');
+  const display = requireDisplay(options.displayId, 'Seçili ekran artık bağlı değil.');
   // Block input before releasing keys or changing the coordinate target.
   s.inputPaused = true;
   pointerOverlay.hide();
