@@ -3,9 +3,10 @@
 18 Aralık 2026. Güncel yapı 20261218.2; sürüm adı 1.0.0-beta.1. Kararlı 1.0 ilan edilmedi.
 Setup `dist/1.0.0-beta.1/` altında üretildi (112.694.298 bayt, SHA-256 `a94489c7…`); GitHub indirme
 kaydı (`meruem-sma/rk-screen-downloads`) ve site kaydı bu yapıyı gösterecek şekilde yenilendi.
-Site (`../rk-screen-web/`, 28 dosya) baştan yazıldı; `../RK-Screen-Site.zip` bu klasörle birebir
-aynıdır ancak InfinityFree alanına henüz yüklenmemiştir. Canlı site 18 Aralık 2026 sabahı yapılan
-denetimde hâlâ eski yapıyı (`20261016.3`) gösteriyordu; yükleme kullanıcıda.
+Site (`../rk-screen-web/`, 34 dosya, 12 HTML sayfası) tamamlandı; `../RK-Screen-Site.zip`
+(652.963 bayt, SHA-256 `cf26476b…`) bu klasörle birebir aynıdır ancak InfinityFree alanına henüz
+yüklenmemiştir. Canlı site 18 Aralık 2026 sabahı yapılan denetimde hâlâ eski yapıyı (`20261016.3`)
+gösteriyordu; yükleme kullanıcıda.
 
 ## Beta 1 dağıtımı: 20261218.2 (güncel)
 
@@ -44,28 +45,43 @@ denetimde hâlâ eski yapıyı (`20261016.3`) gösteriyordu; yükleme kullanıc�
 - **Marka simgesi:** `#16181b` zemin ve `#f5f2ec` monogram; `rk-screen.png`,
   `rk-screen-mark.png` (256×256) ve `rk-screen.ico` yenilendi; sitenin `favicon.ico` ve
   `assets/rk-screen-mark.png` kopyaları güncellendi.
-- **Site:** `../rk-screen-web/` baştan yazıldı (28 dosya): açık "basılı kılavuz/kağıt" düzeni
-  (`#f2f1ed` zemin, `#ffffff` yüzey, `#181a1d` mürekkep, tek aksan `#c22b1b`/`#9d2113`; gölge,
-  gradyan, pill ve kicker yok), kendi barındırılan Fira Sans (400/500/600/700) ve Fira Code
-  (400) woff2 dosyaları (10 dosya), yeni başlık sırası (hero, bağlantı adımları, özellikler,
-  oturum sırasında araçlar ve görüntü profilleri tablosu, onay ve güvenlik, Beta 1 kapsamı,
-  SSS, kurulum dosyası), yeni arayüzden alınan gerçek `assets/app.png` (1160×790) ve yeni
-  `assets/og-image.png` (1200×630, 73.609 bayt). 8 HTML sayfa (404 dahil) ortak başlık, altbilgi
-  ve doküman düzeni kullanıyor. Inline script/style yok; CSP `script-src 'self'; style-src 'self'`
-  ile uyumlu; JS kapalıyken içerik ve bağlantılar okunur. `.htaccess` woff2 MIME türünü ve
-  önbellek başlıklarını içeriyor. `site.js` yalnızca gömülü yedekten veya yerel/GitHub
-  `release.json` kayıtlarından daha yenisini uygular.
-- **Site doğrulaması:** Depo dışında tutulan geçici `check-site.cjs` 28 dosya ve 8 sayfayı
-  denetledi (bağlantı ve çapalar, inline yasakları, CSP, sürüm/indirme parametreleri,
-  `release.json` boyut ve satır sonu, eski kalıntı ve kalıp taraması). Ayrıca Electron 44.8.0
-  offscreen `BrowserWindow` ile `.htaccess` CSP başlıklarını taklit eden yerel HTTP sunucusundan
-  8 sayfa 1440×900 ve 390×844 boyutlarında açıldı: konsol/CSP hatası yok, yatay taşma yok,
-  yazı tipleri yüklendi, `window.RKScreenSite.ready` yeni `release.json` değerlerini döndürdü.
-  Masaüstünde kopyalama düğmesi panoya SHA-256 yazdı, indirme bildirimi çıktı ve kapandı,
-  mobilde menü açıldı ve Escape ile kapandı, `/indir/` sayfası GitHub indirme adresine
-  yönelmeyi denedi. JavaScript kapalıyken ve `site.js` engellendiğinde içerik, bağlantılar ve
-  dosya bilgileri statik HTML'den okundu. Test 99 istekle tamamlandı, 200 dışı yanıt yoktu.
-  Bu kontroller yalnızca siteyi kapsar; uygulamanın işlev testi değildir.
+- **Site:** `../rk-screen-web/` açık "basılı kılavuz/kağıt" düzeninde tamamlandı (34 dosya, 12 HTML
+  sayfası, 11 sitemap URL'si; 829.713 bayt): zemin `#f2f1ed`, yüzey `#ffffff`, mürekkep `#181a1d`,
+  tek aksan `#c22b1b`/`#9d2113`; gölge, gradyan, pill ve kicker yok. Kendi barındırılan Fira Sans
+  (400/500/600/700) ve Fira Code (400) woff2 dosyaları (10 dosya), yeni başlık sırası (hero,
+  bağlantı adımları, özellikler, oturum sırasında araçlar ve görüntü profilleri tablosu, onay ve
+  güvenlik, Beta 1 kapsamı, SSS, kurulum dosyası). Son turda `/sss/`, `/hakkinda/` (iletişim
+  dahil), `/destek/` ve `/lisans/` sayfaları eklendi; üst menüye `SSS`, alt bilgiye 3 sütunlu
+  bağlantı düzeni ve iletişim e-postası geldi. Ana sayfada 4 sütunlu künye şeridi (Platform,
+  Lisans, Kurulum, Hesap), 3 düğümlü bağlantı akışı ve JS ile açılan 5 seçenekli görüntü profili
+  seçici (tablo satırlarını ve canlı hedef metnini günceller; JS kapalıyken gizli kalır, tablo
+  statik çalışır) bulunur. Yeni `assets/app.png` (1160×790), `assets/og-image.png` (1200×630,
+  73.609 bayt), `assets/apple-touch-icon.png` (180×180, 20.799 bayt), `manifest.webmanifest`,
+  `robots.txt`, 11 URL'li `sitemap.xml` ve `noindex, follow` taşıyan kendi canonical'lı
+  `404.html` (kök-göreli asset yolları düzeltildi) eklendi. Inline script/style/event yok; CSP
+  `script-src 'self'; style-src 'self'`, `font-src 'self'` ve
+  `connect-src 'self' https://raw.githubusercontent.com` ile uyumlu; varlıklar `?v=20261218.2`,
+  indirme bağlantıları `?rk=a94489c7acd781ab`. JS kapalıyken kopyalama düğmeleri ve mobil menü
+  düğmesi gizlenir, mobil menü bağlantıları üstte statik listelenir. `.htaccess`
+  `manifest.webmanifest` MIME türünü, önbellek ve deflate kurallarını içerir. `site.js` yalnızca
+  gömülü yedekten veya yerel/GitHub `release.json` kayıtlarından daha yenisini uygular.
+- **Site doğrulaması:** Depo dışında tutulan geçici `check-site.cjs` 34 dosya, 12 HTML sayfası ve
+  11 sitemap URL'sini denetledi (STATIC AUDIT OK: kırık iç bağlantı/çapa yok, inline
+  script/style/event yok, sürüm ve indirme parametreleri doğru, canonical'lar eşleşiyor, dış
+  kaynak yok, manifest/`release.json` geçerli, görsellerde alt var). Electron 44.8.0 offscreen
+  `BrowserWindow` ile `.htaccess` CSP başlıklarını taklit eden yerel HTTP sunucusundan 236 kontrol
+  yapıldı; tümü geçti. Yedi sayfa 1440×900'de, ana sayfa ayrıca 1024×800 ve 900×800'de, altı
+  sayfa 390×844'te açıldı; 404 durumu ve `noindex` doğrulandı. Tek h1, benzersiz id, kırık görsel
+  yok, yatay taşma yok, CSP/konsol hatası yok, yazı tipleri yüklendi, `window.RKScreenSite.ready`
+  yeni `release.json` değerlerini döndürdü (`1.0.0-beta.1`, `20261218.2`, 112.694.298 bayt,
+  `a94489c7…`, indirme bağlantısı `?rk=a94489c7acd781ab`). Künye şeridi 4 sütun; profil seçici
+  "Düşük veri" seçiminde ilgili tablo satırını etkinleştirip "Düşük veri: 1280 × 720, 30 FPS
+  hedefi, 4 Mbps tavan." metnini yazdı; `/indir/` sayfası GitHub indirme adresini hedefledi; mobil
+  menü açıldı ve Escape ile odak düğmeye dönerek kapandı. `site.js` engellendiğinde ve JavaScript
+  tamamen kapalıyken ana sayfa ile dört yeni sayfa mobilde statik HTML'den okunur kaldı; seçici ve
+  çıktı gizli, kopyalama düğmeleri ve mobil menü düğmesi gizli, mobil menü bağlantıları üstte
+  listelendi, bağlantılar ve indirme adresi yerinde. Bu kontroller yalnızca siteyi kapsar;
+  uygulamanın işlev testi değildir.
 - **Paketleme:** `rkScreenBuild` `20261218.2`; setup yeniden üretildi. `build/license_*.txt`
   kaynakta BOM'suz kalıyor; electron-builder lisans sayfası için BOM'u paketleme sırasında
   ekliyor (2 Aralık 2026 notuyla aynı davranış).
@@ -83,14 +99,15 @@ denetimde hâlâ eski yapıyı (`20261016.3`) gösteriyordu; yükleme kullanıc�
 - O günkü yerel `../rk-screen-web/` klasörü 16 dosyalık 20261127.1 paketiyle eşleşiyordu; yeni
   17 dosyalık site henüz yazılmamıştı.
 
-Yapılacak işlem: güncel `RK-Screen-Site.zip` içeriğini (28 dosya, `.htaccess` dahil) hosting
+Yapılacak işlem: güncel `RK-Screen-Site.zip` içeriğini (34 dosya, `.htaccess` dahil) hosting
 `htdocs/` köküne çıkarmak. Yükleme sonrasında `/release.json` yapı `20261218.2`, 112.694.298 bayt
 ve `a94489c7acd781abe683508717c9daecb42e514798320ea54811bdad95c2e4d0` özetini göstermeli;
 `/`, `/indir/`, `/kurulum/`, `/surum-notlari/`, `/guvenlik/`, `/gizlilik/`,
-`/kullanim-kosullari/`, `/style.css`, `/site.js`, `/assets/app.png`, `/assets/og-image.png`,
-`/assets/rk-screen-mark.png`, `/favicon.ico` ve `/assets/fonts/` altındaki yazı tipleri 200
-dönmelidir. Hosting paneline erişim olmadığı için yükleme yapılmadı; bu denetim canlı sitenin
-yeni sürüme geçtiği anlamına gelmez.
+`/kullanim-kosullari/`, `/sss/`, `/hakkinda/`, `/destek/`, `/lisans/`, `/style.css`, `/site.js`,
+`/manifest.webmanifest`, `/sitemap.xml`, `/robots.txt`, `/assets/app.png`, `/assets/og-image.png`,
+`/assets/rk-screen-mark.png`, `/assets/apple-touch-icon.png`, `/favicon.ico` ve `/assets/fonts/`
+altındaki yazı tipleri 200 dönmelidir. Hosting paneline erişim olmadığı için yükleme yapılmadı; bu
+denetim canlı sitenin yeni sürüme geçtiği anlamına gelmez.
 
 ## Beta 1 dağıtımı: 20261127.1 (önceki yapı)
 
@@ -173,7 +190,7 @@ Kurulum dosyası 112.760.501 bayt, SHA-256:
   `404.html`. Inline script/style yok; CSP `script-src 'self'; style-src 'self'` ile uyumlu;
   JS kapalıyken de içerik doğru. Varlıklar `?v=20261218.1` ile sürümlendi; indirme bağlantıları
   `?rk=db842952d5a5c612` önbellek kırıcısını kullanır. `og-image.png` (1200×630) eklendi.
-  Bu site tasarımı ve 17 dosyalık paket `20261218.2`'de 28 dosyalık açık kâğıt düzeniyle
+  Bu site tasarımı ve 17 dosyalık paket `20261218.2`'de 34 dosyalık açık kâğıt düzeniyle
   değiştirildi.
 - **Site doğrulaması:** geçici (depo dışı) doğrulama script'i bağlantı/varlık/çapa, inline
   kod yasağı, release/fallback tutarlılığı ve eski kalıntı taramasını geçti. Yerel HTTP sunucusu
@@ -286,7 +303,7 @@ Kaynaklar:
 
 - 20261218.2 (ve sonraki paket) iki gerçek bilgisayarda zayıf/iyi ağ, Türkçe Q/F, karma
   DPI/çoklu monitör, uyku/uyanma ve ağ değişimi açısından sınanmalı.
-- Güncel `RK-Screen-Site.zip` içeriği (28 dosya) InfinityFree `htdocs/` köküne yüklenmeli ve
+- Güncel `RK-Screen-Site.zip` içeriği (34 dosya) InfinityFree `htdocs/` köküne yüklenmeli ve
   yükleme sonrası canlı site denetlenmeli (`/release.json` → `20261218.2` / `a94489c7…`).
 - Yeni setup'ın GitHub indirmesi (`?rk=a94489c7acd781ab`) 18 Aralık 2026'da 302 → 200
   yönlendirmesi ve `Content-Length: 112694298` ile doğrulandı; asset digest'i `sha256:a94489c7…`
@@ -304,6 +321,6 @@ Kaynaklar:
 uygulama, indirilebilir bağımlılık kopyaları, eski karşılaştırma notu, editör önerileri ve yerel
 GitHub CLI kopyası kaldırıldı; kullanıcının İndirilenler dosyaları silinmedi. Kalıcı test
 kaynakları geri eklenmedi. Çalışma alanında bugün `menzil/` (kaynak deposu), `rk-screen-web/`
-(28 dosyalık yeni site kaynakları) ve `RK-Screen-Site.zip` (hosting'e yüklenecek aynı içerik)
+(34 dosyalık yeni site kaynakları) ve `RK-Screen-Site.zip` (hosting'e yüklenecek aynı içerik)
 bulunur. `node_modules` geliştirme için yeniden kuruldu; sürüm kontrolüne ve site paketine
 girmez. Geçici doğrulama script'leri depo dışında tutulur ve iş bitince silinir.

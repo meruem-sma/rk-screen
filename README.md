@@ -8,9 +8,10 @@ MIT lisansıyla açık kaynak.
 (112.694.298 bayt, SHA-256 `a94489c7…`); GitHub indirme kaydı (`meruem-sma/rk-screen-downloads`)
 aynı boyut ve özeti gösterir. `20261218.2`, açık temalı yeni arayüzü ve yenilenmiş marka simgesini
 içerir; `20261218.1`'deki katı ekran kimliği doğrulaması ve "Düşük veri · 30 FPS" etiketi bu
-pakette de vardır. Site (`../rk-screen-web/`, 28 dosya) baştan yazıldı; `../RK-Screen-Site.zip`
-bu klasörle birebir aynıdır. InfinityFree yüklemesi yapılmadığı için canlı site hâlâ eski yapıyı
-gösterebilir.
+pakette de vardır. Site (`../rk-screen-web/`, 34 dosya, 12 HTML sayfası) tamamlandı; SSS, Hakkında,
+Destek ve Lisans sayfaları eklendi, ana sayfaya görüntü profili seçici geldi. `../RK-Screen-Site.zip`
+(652.963 bayt, SHA-256 `cf26476b…`) bu klasörle birebir aynıdır. InfinityFree yüklemesi
+yapılmadığı için canlı site hâlâ eski yapıyı gösterebilir.
 
 ## Kaynaktan çalıştırma
 
