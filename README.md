@@ -1,15 +1,16 @@
 # RK Screen
 
-Windows x64 için kullanıcı onayıyla ekran paylaşımı ve uzaktan destek. Koyu Türkçe
+Windows x64 için kullanıcı onayıyla ekran paylaşımı ve uzaktan destek. Açık temalı Türkçe
 arayüz, iki isimli görsel işaretçi, fare/klavye kontrolü, sohbet ve onaylı dosya aktarımı.
 MIT lisansıyla açık kaynak.
 
-**Güncel yayın: Beta 1 / 20261218.1.** GitHub setup ve güncelleme kaydı
-(`meruem-sma/rk-screen-downloads`) bu yapıyı gösterir; yerel setup `dist/1.0.0-beta.1/`
-altındadır (112.760.762 bayt, SHA-256 `db842952…`). `20261218.1`, katı ekran kimliği
-doğrulamasını ve "Düşük veri · 30 FPS" etiketi düzeltmesini içerir. Site (`../rk-screen-web/`,
-17 dosya) baştan yazıldı; `../RK-Screen-Site.zip` bu klasörle birebir aynıdır. InfinityFree'ye
-yükleme yapılmadığı için canlı site hâlâ eski yapıyı gösterebilir.
+**Güncel yayın: Beta 1 / 20261218.2.** Yerel setup `dist/1.0.0-beta.1/` altındadır
+(112.694.298 bayt, SHA-256 `a94489c7…`); GitHub indirme kaydı (`meruem-sma/rk-screen-downloads`)
+aynı boyut ve özeti gösterir. `20261218.2`, açık temalı yeni arayüzü ve yenilenmiş marka simgesini
+içerir; `20261218.1`'deki katı ekran kimliği doğrulaması ve "Düşük veri · 30 FPS" etiketi bu
+pakette de vardır. Site (`../rk-screen-web/`, 28 dosya) baştan yazıldı; `../RK-Screen-Site.zip`
+bu klasörle birebir aynıdır. InfinityFree yüklemesi yapılmadığı için canlı site hâlâ eski yapıyı
+gösterebilir.
 
 ## Kaynaktan çalıştırma
 

@@ -1,7 +1,7 @@
-# RK Screen Beta 1 — Windows kod imzalama
+# RK Screen Beta 1: Windows kod imzalama
 
-18 Aralık 2026. Yerel dağıtım `1.0.0-beta.1`, yapı `20261218.1`, Windows x64 NSIS setup
-(imzasız; 112.760.762 bayt). Güncel dosya özeti `dist/1.0.0-beta.1/SHA256SUMS.txt` içindedir.
+18 Aralık 2026. Yerel dağıtım `1.0.0-beta.1`, yapı `20261218.2`, Windows x64 NSIS setup
+(imzasız; 112.694.298 bayt). Güncel dosya özeti `dist/1.0.0-beta.1/SHA256SUMS.txt` içindedir.
 Temiz Windows kurulum kabulü bekleniyor.
 
 ## Mevcut karar
@@ -34,7 +34,7 @@ Gerçek imzalama kimliği olmadığı için başarılı imzalama yolu doğrulanm
 
 ## Yayını yenileme
 
-Aday test edilir, paket içeriği doğrulanır, güncel setup, `release.json` ve `SHA256SUMS.txt`
-birlikte GitHub (`meruem-sma/rk-screen-downloads`) deposuna alınır. Site dosyaları
+Aday test edilir, paket içeriği doğrulanır, güncel setup, `release.json`, `SHA256SUMS.txt` ve
+`latest.yml` birlikte GitHub (`meruem-sma/rk-screen-downloads`) deposuna alınır. Site dosyaları
 `../rk-screen-web/` klasöründe bulunur ve hosting paketi `../RK-Screen-Site.zip` olarak
 hazırlanır. Kurulu uygulamalar kendiliğinden güncellenmez; iki bilgisayar da güncel setup'ı kurar.

@@ -1,6 +1,6 @@
-# RK Screen Beta 1 — güvenlik modeli ve üretim öncesi işler
+# RK Screen Beta 1: güvenlik modeli ve üretim öncesi işler
 
-Güncelleme: 18 Aralık 2026. Kod yapısı `20261218.1`. Bu belge mevcut kodun sınırlarını ve sonraki doğrulama işlerini tanımlar; bağımsız güvenlik denetimi veya ürün sertifikası değildir. Yayın ve test kapsamının güncel kaydı [GUNCEL-DURUM.md](GUNCEL-DURUM.md) içindedir.
+Güncelleme: 18 Aralık 2026. Kod yapısı `20261218.2`. Bu belge mevcut kodun sınırlarını ve sonraki doğrulama işlerini tanımlar; bağımsız güvenlik denetimi veya ürün sertifikası değildir. Yayın ve test kapsamının güncel kaydı [GUNCEL-DURUM.md](GUNCEL-DURUM.md) içindedir.
 
 ## Korunan veriler ve yetkiler
 
@@ -19,7 +19,7 @@ Görüntü anahtarı, veri kanalına erişebilen onaylı karşı tarafa gönderi
 
 Paylaşan taraftaki arayüz bağlı ekranları önizler ve kullanıcının seçimini alır. Uzak protokol, başka monitör seçen bir komut sunmaz. Yeni yakalama başarısızsa mevcut akış korunur. Yakalama beklerken iptal edilen veya oturumu kapanan bir iş sonradan tamamlanırsa ürettiği akış kapatılır.
 
-İstenen ekran kimliği boşsa veya o anda bağlı ekranlarla eşleşmiyorsa ana süreç `session-begin` ve `video-state` çağrılarını reddeder; başka bir ekrana (örneğin birincil ekrana) sessizce geçmez. Böylece yakalanan kaynak ile girdi koordinat hedefi birbirinden ayrışamaz. Bu katı kontrol 18 Aralık 2026'da `20261127.1`'deki birincil ekran geri düşüşü kaldırılarak eklendi (`src/core/window.js` içindeki `findDisplay`) ve `20261218.1` setup'ına paketlendi. `sources` içindeki `display_id` eşlemesi geriye dönük uyumluluk için korunur.
+İstenen ekran kimliği boşsa veya o anda bağlı ekranlarla eşleşmiyorsa ana süreç `session-begin` ve `video-state` çağrılarını reddeder; başka bir ekrana (örneğin birincil ekrana) sessizce geçmez. Böylece yakalanan kaynak ile girdi koordinat hedefi birbirinden ayrışamaz. Bu katı kontrol 18 Aralık 2026'da `20261127.1`'deki birincil ekran geri düşüşü kaldırılarak eklendi (`src/core/window.js` içindeki `findDisplay`) ve `20261218.2` setup'ına da paketlendi. `sources` içindeki `display_id` eşlemesi geriye dönük uyumluluk için korunur.
 
 Ana süreç koordinat hedefini değiştirmeden önce girdiyi durdurur ve uygulamanın bastığı tuş/düğmeleri bırakır. Yeni görüntü anahtarı ile yeni ekran birlikte kaydedilir. Yeni kare bildirimi doğru anahtarla gelene kadar girdi kapalıdır. Ana süreç yeniden açıldıktan sonra da eski anahtarlı girdi kabul edilmez. Süre aşımı paylaşımı sonlandırır. Kontrol izni bu işlemle kendiliğinden verilmez.
 
@@ -27,7 +27,7 @@ Bu düzen, yanlış ekrana gecikmiş tıklamayı önler. Uzaktan kontrol izni ve
 
 ## Doğrulama matrisi
 
-Tablodaki "test" ifadeleri 16 Ekim 2026 temizliğinden önce yapılan kontrolleri anlatır; otomatik test kaynakları kullanıcının isteğiyle kaldırıldı. `20261218.1` için kanıt kod incelemesi, `npm run check:source` (36 dosya, sözdizimi), `npm run check-package` (34 güncel uygulama dosyası), `findDisplay` için depo dışı `node -e` kontrolü ve paket kimliği doğrulamasıdır; yeni uygulama işlev testi yapılmadı.
+Tablodaki "test" ifadeleri 16 Ekim 2026 temizliğinden önce yapılan kontrolleri anlatır; otomatik test kaynakları kullanıcının isteğiyle kaldırıldı. `20261218.2` için kanıt kod incelemesi, `npm run check:source` (36 dosya, sözdizimi), `npm run release:beta` içindeki paket denetimi `scripts/check-package.cjs --unsigned-beta` (34 güncel uygulama dosyası) ve paket kimliği doğrulamasıdır (`app.asar` içindeki `package.json`: `1.0.0-beta.1` / `20261218.2`). `findDisplay` davranışı 18 Aralık 2026'da `20261218.1` turunda depo dışı `node -e` kontrolüyle sınandı; yeni uygulama işlev testi yapılmadı.
 
 | Senaryo                                           | Mevcut kontrol / kanıt                                                                                                                                                                                 |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

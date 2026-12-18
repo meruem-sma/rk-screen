@@ -1,32 +1,76 @@
-# RK Screen — yerel geliştirme ve araştırma
+# RK Screen: yerel geliştirme ve araştırma
 
-18 Aralık 2026. Güncel yapı 20261218.1; sürüm adı 1.0.0-beta.1. Kararlı 1.0 ilan edilmedi.
-Setup `dist/1.0.0-beta.1/` altında üretildi (112.760.762 bayt, SHA-256 `db842952…`); GitHub indirme
+18 Aralık 2026. Güncel yapı 20261218.2; sürüm adı 1.0.0-beta.1. Kararlı 1.0 ilan edilmedi.
+Setup `dist/1.0.0-beta.1/` altında üretildi (112.694.298 bayt, SHA-256 `a94489c7…`); GitHub indirme
 kaydı (`meruem-sma/rk-screen-downloads`) ve site kaydı bu yapıyı gösterecek şekilde yenilendi.
-Yeni site (`../rk-screen-web/`, 17 dosya) baştan yazıldı; `../RK-Screen-Site.zip` bu klasörle
-birebir aynıdır ancak InfinityFree alanına henüz yüklenmemiştir. Canlı site 18 Aralık 2026 sabahı
-yapılan denetimde hâlâ eski yapıyı (`20261016.3`) gösteriyordu; yükleme kullanıcıda.
+Site (`../rk-screen-web/`, 28 dosya) baştan yazıldı; `../RK-Screen-Site.zip` bu klasörle birebir
+aynıdır ancak InfinityFree alanına henüz yüklenmemiştir. Canlı site 18 Aralık 2026 sabahı yapılan
+denetimde hâlâ eski yapıyı (`20261016.3`) gösteriyordu; yükleme kullanıcıda.
 
-## Beta 1 dağıtımı — 20261218.1 (güncel)
+## Beta 1 dağıtımı: 20261218.2 (güncel)
 
-18 Aralık 2026'da `20261218.1` yapısı üretildi ve doğrulandı:
+18 Aralık 2026'da `20261218.2` yapısı üretildi ve doğrulandı:
 
-- Kurulum dosyası: `RK-Screen-Setup-1.0.0-beta.1.exe`, 112.760.762 bayt,
-  SHA-256 `db842952d5a5c6122795278c4182798127463925759801746e24bd82b82611d6`.
+- Kurulum dosyası: `RK-Screen-Setup-1.0.0-beta.1.exe`, 112.694.298 bayt (107,5 MB),
+  SHA-256 `a94489c7acd781abe683508717c9daecb42e514798320ea54811bdad95c2e4d0`.
 - `latest.yml` (electron-builder) yeni boyut ve sha512 ile güncel; `dist/1.0.0-beta.1/` içinde
   yalnızca setup, `release.json`, `SHA256SUMS.txt` ve `latest.yml` bırakıldı (`win-unpacked`,
   `.blockmap`, `builder-debug.yml` silindi).
-- `npm run release:beta` → `check:source` 36 JavaScript dosyası (sözdizimi) ve `check-package`:
-  34 güncel uygulama dosyası; sertifika, anahtar, script veya test artefaktı yok. Paketlenen
-  `app.asar` içindeki `package.json`: `1.0.0-beta.1` / `20261218.1`.
-- Güncelleme kaydı `release.json` yeni biçimde (`version`, `build`, `stage`, `signed:false`,
-  `installVerified:false`, `files.setup`); `src/core/updates.js` `validateRelease` ile
-  20261127.1 → 20261218.1 güncellemesinin algılandığı, aynı yapıda güncelleme önerilmediği
-  doğrulandı.
+- `npm run release:beta` → `check:source` 36 JavaScript dosyası (sözdizimi) ve paket denetimi
+  (`scripts/check-package.cjs --unsigned-beta`): 34 güncel uygulama dosyası; sertifika, anahtar,
+  script veya test artefaktı yok. Paketlenen `app.asar` içindeki `package.json`:
+  `1.0.0-beta.1` / `20261218.2`.
+- `release.json` (454 bayt, LF): `version` `1.0.0-beta.1`, `build` `20261218.2`, `stage` `Beta 1`,
+  `signed:false`, `installVerified:false`, `files.setup` (ad, bayt, SHA-256, GitHub URL). Aynı
+  dosya `../rk-screen-web/release.json` ve GitHub indirme deposunda (`main`) bulunur. Site
+  bağlantıları `?rk=a94489c7acd781ab`, varlıklar `?v=20261218.2` kullanır.
+- GitHub release (`v1.0.0-beta.1`, pre-release): `RK-Screen-Setup-1.0.0-beta.1.exe` (asset
+  digest `sha256:a94489c7…`), `release.json`, `SHA256SUMS.txt` ve `latest.yml` yüklendi; release
+  notu `20261218.2` için yenilendi. İndirme adresi 302 ile GitHub varlık sunucusuna yönleniyor
+  ve `Content-Length: 112694298` dönüyor. `raw.githubusercontent.com/.../release.json` kaydı
+  CDN önbelleği dolduktan sonra `20261218.2`, 112.694.298 bayt ve `a94489c7…` döndürdü. CDN
+  birkaç dakika eski kaydı sunsa bile site eski kaydı daha yeni saymadığı için değerleri
+  düşürmez; gömülü `20261218.2` yedeği ve kendi `release.json` dosyasıyla çalışır.
 - `release.json` alanları `signed:false`, `installVerified:false`. Temiz Windows kurulumu,
   yükseltme veya saha kabulü değildir.
 
-## Canlı site denetimi — 18 Aralık 2026 (yükleme öncesi)
+## 20261218.2 değişiklikleri (20261218.1 üzerine)
+
+- **Uygulama arayüzü:** Koyu tema yerine açık tema (`--bg #f1f0ec`, `--sidebar #e8e6e0`, aksan
+  `#c62f1e`, Segoe UI Variable). Üst çubukta yalnızca sayfa etiketi kaldı; kenar çubuğundaki
+  bölüm başlığı, süs etiketleri, numaralar ve bağlantı okları kaldırıldı. Cihaz kimliği alanı
+  `000 000 000` yer tutucusuyla açılıyor. Uzak oturum görünümü koyu kalıyor.
+- **İkinci imleç katmanı:** `src/cursor-overlay.css` turuncu-kırmızı ve beyaz palete çekildi.
+- **Marka simgesi:** `#16181b` zemin ve `#f5f2ec` monogram; `rk-screen.png`,
+  `rk-screen-mark.png` (256×256) ve `rk-screen.ico` yenilendi; sitenin `favicon.ico` ve
+  `assets/rk-screen-mark.png` kopyaları güncellendi.
+- **Site:** `../rk-screen-web/` baştan yazıldı (28 dosya): açık "basılı kılavuz/kağıt" düzeni
+  (`#f2f1ed` zemin, `#ffffff` yüzey, `#181a1d` mürekkep, tek aksan `#c22b1b`/`#9d2113`; gölge,
+  gradyan, pill ve kicker yok), kendi barındırılan Fira Sans (400/500/600/700) ve Fira Code
+  (400) woff2 dosyaları (10 dosya), yeni başlık sırası (hero, bağlantı adımları, özellikler,
+  oturum sırasında araçlar ve görüntü profilleri tablosu, onay ve güvenlik, Beta 1 kapsamı,
+  SSS, kurulum dosyası), yeni arayüzden alınan gerçek `assets/app.png` (1160×790) ve yeni
+  `assets/og-image.png` (1200×630, 73.609 bayt). 8 HTML sayfa (404 dahil) ortak başlık, altbilgi
+  ve doküman düzeni kullanıyor. Inline script/style yok; CSP `script-src 'self'; style-src 'self'`
+  ile uyumlu; JS kapalıyken içerik ve bağlantılar okunur. `.htaccess` woff2 MIME türünü ve
+  önbellek başlıklarını içeriyor. `site.js` yalnızca gömülü yedekten veya yerel/GitHub
+  `release.json` kayıtlarından daha yenisini uygular.
+- **Site doğrulaması:** Depo dışında tutulan geçici `check-site.cjs` 28 dosya ve 8 sayfayı
+  denetledi (bağlantı ve çapalar, inline yasakları, CSP, sürüm/indirme parametreleri,
+  `release.json` boyut ve satır sonu, eski kalıntı ve kalıp taraması). Ayrıca Electron 44.8.0
+  offscreen `BrowserWindow` ile `.htaccess` CSP başlıklarını taklit eden yerel HTTP sunucusundan
+  8 sayfa 1440×900 ve 390×844 boyutlarında açıldı: konsol/CSP hatası yok, yatay taşma yok,
+  yazı tipleri yüklendi, `window.RKScreenSite.ready` yeni `release.json` değerlerini döndürdü.
+  Masaüstünde kopyalama düğmesi panoya SHA-256 yazdı, indirme bildirimi çıktı ve kapandı,
+  mobilde menü açıldı ve Escape ile kapandı, `/indir/` sayfası GitHub indirme adresine
+  yönelmeyi denedi. JavaScript kapalıyken ve `site.js` engellendiğinde içerik, bağlantılar ve
+  dosya bilgileri statik HTML'den okundu. Test 99 istekle tamamlandı, 200 dışı yanıt yoktu.
+  Bu kontroller yalnızca siteyi kapsar; uygulamanın işlev testi değildir.
+- **Paketleme:** `rkScreenBuild` `20261218.2`; setup yeniden üretildi. `build/license_*.txt`
+  kaynakta BOM'suz kalıyor; electron-builder lisans sayfası için BOM'u paketleme sırasında
+  ekliyor (2 Aralık 2026 notuyla aynı davranış).
+
+## Canlı site denetimi: 18 Aralık 2026 (yükleme öncesi)
 
 `https://rkscreen.com.tr/` HTTP üzerinden (InfinityFree challenge çerezi çözülerek) denetlendi:
 
@@ -39,15 +83,16 @@ yapılan denetimde hâlâ eski yapıyı (`20261016.3`) gösteriyordu; yükleme k
 - O günkü yerel `../rk-screen-web/` klasörü 16 dosyalık 20261127.1 paketiyle eşleşiyordu; yeni
   17 dosyalık site henüz yazılmamıştı.
 
-Yapılacak işlem: güncel `RK-Screen-Site.zip` içeriğini (17 dosya, `.htaccess` dahil) hosting
-`htdocs/` köküne çıkarmak. Yükleme sonrasında `/release.json` yapı `20261218.1`, 112.760.762 bayt
-ve `db842952d5a5c6122795278c4182798127463925759801746e24bd82b82611d6` özetini göstermeli;
+Yapılacak işlem: güncel `RK-Screen-Site.zip` içeriğini (28 dosya, `.htaccess` dahil) hosting
+`htdocs/` köküne çıkarmak. Yükleme sonrasında `/release.json` yapı `20261218.2`, 112.694.298 bayt
+ve `a94489c7acd781abe683508717c9daecb42e514798320ea54811bdad95c2e4d0` özetini göstermeli;
 `/`, `/indir/`, `/kurulum/`, `/surum-notlari/`, `/guvenlik/`, `/gizlilik/`,
-`/kullanim-kosullari/`, `/style.css`, `/site.js`, `/assets/og-image.png` 200 dönmelidir.
-Hosting paneline erişim olmadığı için yükleme yapılmadı; bu denetim canlı sitenin yeni sürüme
-geçtiği anlamına gelmez.
+`/kullanim-kosullari/`, `/style.css`, `/site.js`, `/assets/app.png`, `/assets/og-image.png`,
+`/assets/rk-screen-mark.png`, `/favicon.ico` ve `/assets/fonts/` altındaki yazı tipleri 200
+dönmelidir. Hosting paneline erişim olmadığı için yükleme yapılmadı; bu denetim canlı sitenin
+yeni sürüme geçtiği anlamına gelmez.
 
-## Beta 1 dağıtımı — 20261127.1 (önceki yapı)
+## Beta 1 dağıtımı: 20261127.1 (önceki yapı)
 
 Özel NSIS setup 27 Kasım 2026'da üretildi. 2 Aralık 2026'da `bd70305` ile kaynak lisans
 dosyalarındaki BOM kaldırıldı; electron-builder paketleme sırasında lisans dosyalarını UTF-8 BOM'lu
@@ -110,7 +155,7 @@ Kurulum dosyası 112.760.501 bayt, SHA-256:
 - Dosya aktarım protokolü, varsayılan TURN yokluğu ve güvenlik kapılarının geri kalanı bu yapıda
   değişmedi.
 
-## 20261218.1 değişiklikleri (20261127.1 üzerine)
+## 20261218.1 değişiklikleri (tarihsel)
 
 - **Katı ekran kimliği:** `session-begin` ve `video-state`, boş veya bağlı ekranlarla eşleşmeyen
   `displayId` değerini reddediyor ("Seçili ekran bulunamadı." / "Seçili ekran artık bağlı
@@ -128,6 +173,8 @@ Kurulum dosyası 112.760.501 bayt, SHA-256:
   `404.html`. Inline script/style yok; CSP `script-src 'self'; style-src 'self'` ile uyumlu;
   JS kapalıyken de içerik doğru. Varlıklar `?v=20261218.1` ile sürümlendi; indirme bağlantıları
   `?rk=db842952d5a5c612` önbellek kırıcısını kullanır. `og-image.png` (1200×630) eklendi.
+  Bu site tasarımı ve 17 dosyalık paket `20261218.2`'de 28 dosyalık açık kâğıt düzeniyle
+  değiştirildi.
 - **Site doğrulaması:** geçici (depo dışı) doğrulama script'i bağlantı/varlık/çapa, inline
   kod yasağı, release/fallback tutarlılığı ve eski kalıntı taramasını geçti. Yerel HTTP sunucusu
   ve Electron 44.8.0 offscreen `BrowserWindow` ile 1440×900 (masaüstü) ve 390×844 (mobil)
@@ -139,7 +186,7 @@ Kurulum dosyası 112.760.501 bayt, SHA-256:
   `GUNCEL-DURUM.md`, `GELISTIRME-PLANI.md`, `GUVENLIK-MODELI.md`, `README.md`,
   `WINDOWS-IMZALAMA.md` bu yapıyla güncellendi.
 
-## Önceki yapı: 20261016.3 — kontrol, iki işaretçi ve tam ekran (tarihsel)
+## Önceki yapı: 20261016.3, kontrol, iki işaretçi ve tam ekran (tarihsel)
 
 - Ana süreç girdi sonucu kabul/ret ve neden kodu içeriyor. Kontrol durumu, revizyonu ve işaretçi
   izni ayrı güvenilir kanaldan bildiriliyor; geç gelen imleç konumu daha yeni kontrol durumunu
@@ -193,14 +240,16 @@ cihazlarda kabul edildiği sonucu çıkarılamaz. Son npm taramasında bildirile
 bu bağımsız güvenlik denetimi değildir.
 
 Kullanıcının açık cevabı: "Test kaynaklarını da kaldır." Bu nedenle bu testler, sonuçları ve
-testlere bağlı npm/CI adımları silindi. 20261127.1 ve 20261218.1 için bu belgede kayıtlı uygulama
-işlev testi yoktur; 18 Aralık 2026'da `npm run check:source` (36 dosya, sözdizimi) ve
-`npm run check-package` (34 güncel uygulama dosyası) çalıştırıldı; setup boyutu/SHA-256'sı,
-`latest.yml`, `app.asar` içindeki yapı numarası ve `validateRelease` güncelleme algısı
-karşılaştırıldı. Katı ekran kimliği için `findDisplay` davranışı ayrıca `node -e` ile sınandı;
-Electron ana süreci/arayüzü uygulama olarak çalıştırılmadı (yalnızca site önizleme testi
-yapıldı). Kalan `check:source` yalnızca sözdizimidir. Yerel kontrol gerçek iki uzak cihazda kalite
-ölçümü veya temiz kurulum kabulü değildir.
+testlere bağlı npm/CI adımları silindi. 20261127.1, 20261218.1 ve 20261218.2 için bu belgede
+kayıtlı uygulama işlev testi yoktur; 18 Aralık 2026'da `npm run check:source` (36 dosya,
+sözdizimi) ve `npm run release:beta` içindeki paket denetimi (34 güncel uygulama dosyası)
+çalıştırıldı; setup boyutu/SHA-256'sı, `latest.yml`, `app.asar` içindeki yapı numarası
+(`1.0.0-beta.1` / `20261218.2`) ve `release.json` karşılaştırıldı. Katı ekran kimliği için
+`findDisplay` davranışı ve `validateRelease` güncelleme algısı 20261218.1 turunda depo dışı
+`node -e` kontrolüyle sınandı. Uygulama Electron ana süreciyle işlev testine sokulmadı;
+`20261218.2`'de yeni arayüz ekran görüntüsü için sahte (stub) API köprüsüyle render edildi ve
+site önizleme testleri yapıldı. Kalan `check:source` yalnızca sözdizimidir. Yerel kontrol gerçek
+iki uzak cihazda kalite ölçümü veya temiz kurulum kabulü değildir.
 
 ## Araştırma ve alınan kararlar
 
@@ -235,12 +284,14 @@ Kaynaklar:
 
 ## Kalan kabul işleri
 
-- 20261218.1 (ve sonraki paket) iki gerçek bilgisayarda zayıf/iyi ağ, Türkçe Q/F, karma
+- 20261218.2 (ve sonraki paket) iki gerçek bilgisayarda zayıf/iyi ağ, Türkçe Q/F, karma
   DPI/çoklu monitör, uyku/uyanma ve ağ değişimi açısından sınanmalı.
-- Güncel `RK-Screen-Site.zip` içeriği (17 dosya) InfinityFree `htdocs/` köküne yüklenmeli ve
-  yükleme sonrası canlı site denetlenmeli (`/release.json` → `20261218.1` / `db842952…`).
-- Yeni setup'ın GitHub indirmesi (`?rk=db842952d5a5c612`), release asset boyutu/SHA-256'sı ve
-  `raw.githubusercontent.com/.../release.json` kaydı yayın sonrası API/HTTP ile doğrulanmalı.
+- Güncel `RK-Screen-Site.zip` içeriği (28 dosya) InfinityFree `htdocs/` köküne yüklenmeli ve
+  yükleme sonrası canlı site denetlenmeli (`/release.json` → `20261218.2` / `a94489c7…`).
+- Yeni setup'ın GitHub indirmesi (`?rk=a94489c7acd781ab`) 18 Aralık 2026'da 302 → 200
+  yönlendirmesi ve `Content-Length: 112694298` ile doğrulandı; asset digest'i `sha256:a94489c7…`
+  ile eşleşiyor. `raw.githubusercontent.com/.../release.json` kaydı CDN önbelleği dolduktan
+  sonra `20261218.2` / `a94489c7…` döndürdü.
 - Çalışan varsayılan TURN, bağımsız güvenlik denetimi, kalıcı doğrulanmış cihaz kimliği ve temiz
   Windows kurulum/yükseltme/kaldırma kabulü tamamlanmadı. Oturum kodu veri bağlantısına dayanır;
   ayrı medya sertifikalarını kapsamaz.
@@ -253,6 +304,6 @@ Kaynaklar:
 uygulama, indirilebilir bağımlılık kopyaları, eski karşılaştırma notu, editör önerileri ve yerel
 GitHub CLI kopyası kaldırıldı; kullanıcının İndirilenler dosyaları silinmedi. Kalıcı test
 kaynakları geri eklenmedi. Çalışma alanında bugün `menzil/` (kaynak deposu), `rk-screen-web/`
-(17 dosyalık yeni site kaynakları) ve `RK-Screen-Site.zip` (hosting'e yüklenecek aynı içerik)
+(28 dosyalık yeni site kaynakları) ve `RK-Screen-Site.zip` (hosting'e yüklenecek aynı içerik)
 bulunur. `node_modules` geliştirme için yeniden kuruldu; sürüm kontrolüne ve site paketine
 girmez. Geçici doğrulama script'leri depo dışında tutulur ve iş bitince silinir.

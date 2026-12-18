@@ -67,11 +67,10 @@
             class="brand-icon"
             src="assets/rk-screen-mark.png"
             alt=""
-            width="32"
-            height="32"
-          /><span>RK Screen<small>EKRAN PAYLAŞIMI</small></span></a
+            width="28"
+            height="28"
+          /><span>RK Screen</span></a
         >
-        <div class="nav-label">ÇALIŞMA ALANI</div>
         <button class="nav-item selected" id="nav-home">
           <svg><use href="#i-monitor" /></svg>Bağlantı<span class="nav-dot"></span>
         </button>
@@ -81,14 +80,12 @@
         <div class="sidebar-bottom">
           <div class="company">RK Softworks</div>
           <span id="app-version">RK Screen</span
-          ><button class="text-button" id="about-button">RK Screen hakkında <span>↗</span></button>
+          ><button class="text-button" id="about-button">RK Screen hakkında</button>
         </div>
       </aside>
       <div class="workspace">
         <header class="topbar">
-          <div class="breadcrumb">
-            Çalışma alanı<span>/</span><strong id="page-label">Bağlantı</strong>
-          </div>
+          <div class="breadcrumb"><strong id="page-label">Bağlantı</strong></div>
           <div class="network-status" role="status">
             <span class="status-dot" id="network-dot"></span
             ><span id="network-label">Bağlantı hazırlanıyor</span
@@ -122,7 +119,6 @@
         <main id="dashboard" class="dashboard">
           <div class="page-heading">
             <div>
-              <p class="eyebrow">BAĞLANTI MERKEZİ</p>
               <h1>Uzak masaüstü</h1>
               <p>Bir bilgisayara bağlanın veya bu ekranı paylaşın.</p>
             </div>
@@ -133,7 +129,6 @@
           </div>
           <div class="connection-grid">
             <section class="panel connect-panel">
-              <div class="panel-caption"><span class="number">01</span>BAĞLANTI KUR</div>
               <h2>Uzak bir bilgisayara erişin</h2>
               <p>Karşı bilgisayardaki RK Screen kimliğini girin.</p>
               <form id="connect-form">
@@ -159,13 +154,12 @@
               <button id="cancel-connect" class="text-button" hidden>İsteği iptal et</button>
             </section>
             <section class="panel share-panel">
-              <div class="panel-caption"><span class="number">02</span>BU BİLGİSAYAR</div>
               <h2>Ekranınızı paylaşın</h2>
               <p>Size bağlanacak kişiyle bu kimliği paylaşın.</p>
               <div class="identity-box">
-                <span class="field-label">RK SCREEN KİMLİĞİNİZ</span>
+                <span class="field-label">RK Screen kimliğiniz</span>
                 <div class="identity-row">
-                  <span id="device-id">— — —</span
+                  <span id="device-id">000 000 000</span
                   ><button
                     id="copy-id"
                     class="icon-button"
@@ -196,13 +190,12 @@
           <div class="help-strip">
             <svg><use href="#i-shield" /></svg
             ><span>Yalnızca tanıdığınız kişilere erişim verin.</span
-            ><button class="text-button" id="help-button">Nasıl çalışır? <span>↗</span></button>
+            ><button class="text-button" id="help-button">Nasıl çalışır?</button>
           </div>
         </main>
         <main id="settings-page" class="dashboard" hidden>
           <div class="page-heading">
             <div>
-              <p class="eyebrow">TERCİHLER</p>
               <h1>Uygulama ayarları</h1>
               <p>Bu seçimler yeni oturumlarda kullanılır.</p>
             </div>
@@ -441,10 +434,6 @@
     </dialog>
     <dialog id="incoming-dialog">
       <form method="dialog" id="incoming-form">
-        <div class="dialog-symbol">
-          <svg><use href="#i-monitor" /></svg>
-        </div>
-        <p class="eyebrow">BAĞLANTI İSTEĞİ</p>
         <h2 id="incoming-name">Bir cihaz bağlanmak istiyor</h2>
         <p id="incoming-id" class="muted"></p>
         <p class="dialog-copy">

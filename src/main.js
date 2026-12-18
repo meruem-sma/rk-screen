@@ -168,7 +168,7 @@ function createWindow() {
   win = new BrowserWindow({
     ...fitWindow(screen.getPrimaryDisplay().workArea),
     title: 'RK Screen',
-    backgroundColor: '#17191b',
+    backgroundColor: '#f1f0ec',
     icon: path.join(__dirname, '../assets/rk-screen.ico'),
     show: false,
     webPreferences: {

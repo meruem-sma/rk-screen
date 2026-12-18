@@ -9,12 +9,12 @@ body {
 }
 #arrow {
   position: absolute;
-  color: #f4cd8c;
+  color: #ff5a3c;
   font-size: 22px;
   line-height: 22px;
   transform: rotate(225deg);
   transform-origin: 10px 10px;
-  text-shadow: 0 1px 2px #000;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 #label {
   position: absolute;
@@ -22,22 +22,22 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #fff4df;
-  background: #46331df2;
-  border: 1px solid #c29a5c;
-  border-radius: 4px;
+  color: #ffffff;
+  background: #1b1d20f2;
+  border: 1px solid #ff5a3c;
+  border-radius: 3px;
   padding: 3px 7px;
 }
 #arrow.pulse {
-  outline: 3px solid #f4cd8c;
+  outline: 3px solid #ff5a3c;
   outline-offset: 3px;
   border-radius: 50%;
 }
 .local #arrow {
-  color: #d4e4cb;
+  color: #ffffff;
 }
 .local #label {
-  color: #e8f3e2;
-  background: #293d25f2;
-  border-color: #adc6a6;
+  color: #17191c;
+  background: #fffffff2;
+  border-color: #8a8f96;
 }
