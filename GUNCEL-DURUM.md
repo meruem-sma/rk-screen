@@ -1,14 +1,57 @@
 # RK Screen: yerel geliştirme ve araştırma
 
-18 Aralık 2026. Güncel yapı 20261218.2; sürüm adı 1.0.0-beta.1. Kararlı 1.0 ilan edilmedi.
+19 Aralık 2026. Uygulama yapısı 20261218.2; sürüm adı 1.0.0-beta.1. Kararlı 1.0 ilan edilmedi.
 Setup `dist/1.0.0-beta.1/` altında üretildi (112.694.298 bayt, SHA-256 `a94489c7…`); GitHub indirme
 kaydı (`meruem-sma/rk-screen-downloads`) ve site kaydı bu yapıyı gösterecek şekilde yenilendi.
-Site (`../rk-screen-web/`, 34 dosya, 12 HTML sayfası) tamamlandı; `../RK-Screen-Site.zip`
-(652.963 bayt, SHA-256 `cf26476b…`) bu klasörle birebir aynıdır ancak InfinityFree alanına henüz
-yüklenmemiştir. Canlı site 18 Aralık 2026 sabahı yapılan denetimde hâlâ eski yapıyı (`20261016.3`)
-gösteriyordu; yükleme kullanıcıda.
+Site (`../rk-screen-web/`, 34 dosya, 12 HTML sayfası) 19 Aralık 2026 görsel revizyonuyla
+(`20261218.3` varlık sürümü; uygulama yapısı değişmedi) güncellendi; `../RK-Screen-Site.zip`
+(655.776 bayt, SHA-256 `4981e55c…`) kaynak klasörle birebir aynıdır ancak InfinityFree alanına
+henüz yüklenmemiştir. Canlı site 18 Aralık 2026 sabahı yapılan denetimde hâlâ eski yapıyı
+(`20261016.3`) gösteriyordu; yükleme kullanıcıda.
 
-## Beta 1 dağıtımı: 20261218.2 (güncel)
+## Site görsel revizyonu: 20261218.3 (19 Aralık 2026, güncel site)
+
+Uygulama yapısı `20261218.2`, setup ve `release.json` değişmedi; yalnızca web sitesi yenilendi:
+
+- **Kimlik korundu:** Açık "basılı kılavuz/kâğıt" düzeni ve token'lar korundu (zemin `#f2f1ed`,
+  yüzey `#ffffff`, mürekkep `#181a1d`, metin `#24272c`, soluk `#575c63`, çizgi
+  `#d5d1c7`/`#aba79c`, ana aksan `#c22b1b`/`#9d2113`, 3 px köşe yarıçapı; ağır gölge, gradyan,
+  glow ve pill yok; kendi barındırılan Fira Sans + Fira Code). Sınırlı ikincil palet eklendi:
+  bağlantı/mavi `#1b5ea6`, onay/yeşil `#1c6b45`, uyarı/amber `#8c5a10`; kırmızı birincil CTA
+  olarak kaldı. Sayfa bazlı vurgu `body[data-accent]` ile verilir (index/hakkinda/indir/404
+  kırmızı; kurulum/surum-notlari mavi; guvenlik/gizlilik/lisans yeşil;
+  sss/destek/kullanim-kosullari amber).
+- **Ana sayfa (`index.html`):** Daha belirgin yapışkan üst menü; hero'da gerçek uygulama ekran
+  görüntüsü (`assets/app.png`, 1160×788), iki CSS animasyonlu imleç (`guest-drift`, `host-drift`),
+  onay kartı katmanı ve kısaltılmış açıklama; künye şeridi; 3 adımlı görselli akış
+  (`install-fill`, `step-pulse`); 6 ikonlu özellik kartı; profil paneli (5 seçenekli seçici,
+  ≤700 px'te `data-label` ile yığılmış tablo, yatay kaydırma yok); güvenlik/kapsam kartları;
+  soru bağlantıları; indirme paneli. Animasyonlar `prefers-reduced-motion: reduce` ile kapanır.
+- **Sürüm ve önbellek:** Tüm 12 HTML'de varlık sürümü `?v=20261218.3`, "Son güncelleme:
+  19 Aralık 2026"; `sitemap.xml` `lastmod` `2026-12-19`; `.htaccess` yapı yorumu `20261218.3`;
+  indirme bağlantıları aynı GitHub URL'si (`?rk=a94489c7acd781ab`); `release.json` ve uygulama
+  yapısı `20261218.2` değişmedi. Inline script/style/event yok; CSP (`script-src 'self';
+  style-src 'self'`, `font-src 'self'`, `connect-src 'self' https://raw.githubusercontent.com`)
+  ve `window.RKScreenSite.ready` korundu; JS kapalıyken içerik statik okunur.
+- **Doğrulama:** Depo dışındaki geçici `audit.cjs` 34 dosya, 12 HTML, 11 sitemap URL'si ve 407
+  bağlantıyı denetledi (1103 kontrol, STATIC AUDIT OK). Playwright 1.66.1 ile Edge (msedge),
+  Firefox ve WebKit üzerinde 1046 kontrol geçti: 320–1920 px arası 14 genişlik (320, 360, 390,
+  414, 620, 700, 701, 768, 860, 861, 1024, 1280, 1440, 1920; 1440×900 masaüstü ve 390×844 mobil
+  ayrıca), yatay taşma 0; stiller ve yazı tipleri yüklendi; CSP/konsol hatası yok;
+  `window.RKScreenSite.ready` release değerleri (`1.0.0-beta.1`, `20261218.2`, 112.694.298 bayt,
+  `a94489c7…`); profil seçici 5 seçenekte okuma metnini ve etkin satırı güncelledi; kopyalama
+  düğmesi etiketi değiştirip geri döndü (Edge'de pano SHA-256 ile doğrulandı); indirme
+  bağlantıları tıklanınca gezinme engellenip toast ve rehber bağlantısı doğrulandı; mobil menü
+  açma, Escape ile odak dönüşü, dış tıklama ve gezinme; `/indir/` otomatik indirme isteği; 404
+  durumu/`noindex`/mobil görünüm; `prefers-reduced-motion`; JavaScript kapalıyken 1440, 768,
+  390 ve 320 px'te içerik, bağlantılar, görsel ve statik menü okunur kaldı (seçici, kopyalama ve
+  mobil menü düğmesi gizli). `site.js` işlevsel mantığına dokunulmadı; uygulama için yeni işlev
+  testi yapılmadı.
+- **Paket:** `../rk-screen-web/` 34 dosya, 853.322 bayt; `../RK-Screen-Site.zip` 34 girdi,
+  655.776 bayt, SHA-256 `4981e55c6e6a940085065a810efd74f55cfe961863cf5bcd66df4dc999f8409c`;
+  arşivden çıkarılan tüm dosyalar kaynakla bayt bayt aynı.
+
+## Beta 1 dağıtımı: 20261218.2 (güncel uygulama yapısı)
 
 18 Aralık 2026'da `20261218.2` yapısı üretildi ve doğrulandı:
 
@@ -46,7 +89,9 @@ gösteriyordu; yükleme kullanıcıda.
   `rk-screen-mark.png` (256×256) ve `rk-screen.ico` yenilendi; sitenin `favicon.ico` ve
   `assets/rk-screen-mark.png` kopyaları güncellendi.
 - **Site:** `../rk-screen-web/` açık "basılı kılavuz/kağıt" düzeninde tamamlandı (34 dosya, 12 HTML
-  sayfası, 11 sitemap URL'si; 829.713 bayt): zemin `#f2f1ed`, yüzey `#ffffff`, mürekkep `#181a1d`,
+  sayfası, 11 sitemap URL'si; o günkü kaynak toplamı 829.713 bayt; 19 Aralık 2026 görsel
+  revizyonuyla varlık sürümü `20261218.3`, kaynak toplamı 853.322 bayt oldu; güncel ayrıntılar
+  yukarıdaki "Site görsel revizyonu" bölümündedir): zemin `#f2f1ed`, yüzey `#ffffff`, mürekkep `#181a1d`,
   tek aksan `#c22b1b`/`#9d2113`; gölge, gradyan, pill ve kicker yok. Kendi barındırılan Fira Sans
   (400/500/600/700) ve Fira Code (400) woff2 dosyaları (10 dosya), yeni başlık sırası (hero,
   bağlantı adımları, özellikler, oturum sırasında araçlar ve görüntü profilleri tablosu, onay ve
