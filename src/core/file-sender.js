@@ -2,6 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { MAX_FILE_SIZE } = require('./file-store');
+const { CHUNK_SIZE } = require('./transfer');
 class FileSender {
   constructor() {
     this.pending = new Map();
@@ -60,13 +61,14 @@ class FileSender {
       await file.handle.close();
       return { done: true, hash };
     }
-    const buffer = Buffer.alloc(Math.min(32768, file.size - file.offset));
+    const buffer = Buffer.alloc(Math.min(CHUNK_SIZE, file.size - file.offset));
     const { bytesRead } = await file.handle.read(buffer, 0, buffer.length, file.offset);
     if (!bytesRead) throw Error('Dosya okunamadı veya aktarım sırasında değişti.');
     file.offset += bytesRead;
     const bytes = buffer.subarray(0, bytesRead);
     file.hash.update(bytes);
-    return { data: bytes.toString('base64'), bytes: file.offset };
+    // Raw bytes are sent over IPC and wrapped in a binary frame by the renderer.
+    return { data: bytes, bytes: file.offset };
   }
   async cancel() {
     this.pending.clear();

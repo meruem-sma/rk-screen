@@ -2,6 +2,7 @@ const fs = require('node:fs/promises');
 const { COPYFILE_EXCL } = require('node:fs').constants;
 const path = require('node:path');
 const crypto = require('node:crypto');
+const { FileFrames, CHUNK_SIZE } = require('./transfer');
 const MAX_FILE_SIZE = 512 * 1024 * 1024;
 function safeName(name) {
   let clean = path.win32
@@ -35,18 +36,15 @@ class FileReceiver {
       hash: crypto.createHash('sha256'),
     };
   }
-  async chunk(id, index, data) {
+  // `frame` is one binary "RKSF" frame; it is decoded and validated again here
+  // in the main process before any bytes reach the temporary file.
+  async chunk(id, index, frame) {
     const f = this.active;
-    if (
-      !f ||
-      id !== f.id ||
-      index !== f.index ||
-      typeof data !== 'string' ||
-      data.length > 65536 ||
-      !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data)
-    )
+    if (!f || id !== f.id || index !== f.index) throw new Error('Geçersiz dosya parçası.');
+    const decoded = FileFrames.decode(frame);
+    if (decoded.index !== index || decoded.data.length > CHUNK_SIZE)
       throw new Error('Geçersiz dosya parçası.');
-    const buffer = Buffer.from(data, 'base64');
+    const buffer = decoded.data;
     if (!buffer.length || f.bytes + buffer.length > f.size)
       throw new Error('Dosya boyutu uyuşmuyor.');
     let written = 0;
@@ -63,7 +61,12 @@ class FileReceiver {
   async finish(id, expectedHash) {
     const f = this.active;
     if (!f || f.id !== id || f.bytes !== f.size) throw new Error('Dosya eksik alındı.');
-    if (f.hash.digest('hex') !== expectedHash) throw new Error('Dosya bütünlüğü doğrulanamadı.');
+    if (
+      typeof expectedHash !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(expectedHash) ||
+      f.hash.copy().digest('hex') !== expectedHash
+    )
+      throw new Error('Dosya bütünlüğü doğrulanamadı.');
     await f.handle.close();
     const ext = path.extname(f.name),
       stem = path.basename(f.name, ext);

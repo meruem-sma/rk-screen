@@ -25,3 +25,7 @@ transparent artifacts. Transparent pixels only outside the rounded-square bounda
 18 Aralık 2026 renk güncellemesi: aynı monogram ve kare çerçeve korunarak zemin `#16181b`,
 monogram `#f5f2ec` yapıldı; uygulama simgesi, kenar çubuğu işareti ve site kopyaları bu paletle
 yeniden üretildi.
+
+19 Aralık 2026 arayüz uyumu (`20261219.1`): işaretin kendi renkleri değişmedi; uygulama
+arayüzünün zemin, çizgi ve vurgu token'ları siteyle eşitlendi (`#f2f1ed` zemin, `#181a1d`
+mürekkep, `#c22b1b` vurgu, `--r: 3px`). Segoe UI Variable korundu.

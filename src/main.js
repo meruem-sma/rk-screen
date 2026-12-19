@@ -24,6 +24,7 @@ const { cleanName, CursorOwnership } = require('./core/pointer');
 const { CursorOverlay } = require('./cursor-overlay');
 const { fitWindow, findDisplay } = require('./core/window');
 const { snapshot: controlSnapshot } = require('./core/control');
+const { sanitizeEvents, sanitizeSummary } = require('./core/diagnostics');
 const { applyInput } = require('./input/controller');
 const pointerOverlay = new CursorOverlay();
 const localPointerOverlay = new CursorOverlay();
@@ -168,7 +169,7 @@ function createWindow() {
   win = new BrowserWindow({
     ...fitWindow(screen.getPrimaryDisplay().workArea),
     title: 'RK Screen',
-    backgroundColor: '#f1f0ec',
+    backgroundColor: '#f2f1ed',
     icon: path.join(__dirname, '../assets/rk-screen.ico'),
     show: false,
     webPreferences: {
@@ -354,28 +355,25 @@ handle('save-connection-settings', async (value) => {
   await fs.writeFile(runtimeFile, JSON.stringify(runtime));
   return true;
 });
-handle('save-diagnostics', async (events) => {
-  const safe = require('./core/diagnostics').sanitizeEvents(events);
+handle('save-diagnostics', async (events, summary) => {
+  const safe = sanitizeEvents(events);
+  const safeSummary = sanitizeSummary(summary);
   const result = await dialog.showSaveDialog(win, {
     title: 'Bağlantı raporunu kaydet',
     defaultPath: path.join(app.getPath('downloads'), 'RK-Screen-baglanti-raporu.json'),
     filters: [{ name: 'Bağlantı raporu', extensions: ['json'] }],
   });
   if (result.canceled || !result.filePath) return false;
-  await fs.writeFile(
-    result.filePath,
-    JSON.stringify(
-      {
-        version: app.getVersion(),
-        build: require('../package.json').rkScreenBuild,
-        electron: process.versions.electron,
-        createdAt: new Date().toISOString(),
-        events: safe,
-      },
-      null,
-      2,
-    ),
-  );
+  const report = {
+    version: app.getVersion(),
+    build: require('../package.json').rkScreenBuild,
+    electron: process.versions.electron,
+    createdAt: new Date().toISOString(),
+    // Only whitelisted measurements: no screen, chat, IP or device id.
+    events: safe,
+  };
+  if (safeSummary) report.summary = safeSummary;
+  await fs.writeFile(result.filePath, JSON.stringify(report, null, 2));
   return true;
 });
 // Input coordinates must match the captured source. Reject an empty or
@@ -455,7 +453,11 @@ handle('video-state', (token, options) => {
   s.display = display;
   s.videoKey = options.videoKey;
   if (!sameDisplay) s.cursor = new CursorOwnership();
-  if (changedVideoKey) s.cursor.sequence = 0;
+  if (changedVideoKey) {
+    s.cursor.sequence = 0;
+    // A previous Windows refusal belongs to the old key, not the new target.
+    s.inputError = null;
+  }
   // Use the same native coordinate source as input injection. Mixing Electron
   // DIP round-trips with GetCursorPos can classify our own move as local input.
   s.cursor.observe(readHostCursor(), Date.now());
@@ -644,6 +646,10 @@ handle('file-begin', (token, meta) =>
 handle('file-chunk', (token, id, index, data) =>
   serialized(async () => {
     authorized(token);
+    // Frames arrive as raw binary (RKSF); FileReceiver validates the header,
+    // version, kind, reserved bytes, size and chunk order before writing.
+    if (!(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data))
+      throw new Error('Geçersiz dosya parçası.');
     return receiver.chunk(id, index, data);
   }),
 );

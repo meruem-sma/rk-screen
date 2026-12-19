@@ -4,16 +4,17 @@ Windows x64 için kullanıcı onayıyla ekran paylaşımı ve uzaktan destek. A�
 arayüz, iki isimli görsel işaretçi, fare/klavye kontrolü, sohbet ve onaylı dosya aktarımı.
 MIT lisansıyla açık kaynak.
 
-**Güncel yayın: Beta 1 / 20261218.2.** Yerel setup `dist/1.0.0-beta.1/` altındadır
-(112.694.298 bayt, SHA-256 `a94489c7…`); GitHub indirme kaydı (`meruem-sma/rk-screen-downloads`)
-aynı boyut ve özeti gösterir. `20261218.2`, açık temalı yeni arayüzü ve yenilenmiş marka simgesini
-içerir; `20261218.1`'deki katı ekran kimliği doğrulaması ve "Düşük veri · 30 FPS" etiketi bu
-pakette de vardır. Site (`../rk-screen-web/`, 34 dosya, 12 HTML sayfası) tamamlandı; 19 Aralık 2026
-görsel revizyonuyla (`20261218.3` varlık sürümü; uygulama yapısı `20261218.2` olarak kaldı) ana
-sayfa gerçek uygulama görüntüsü, CSS animasyonları, sayfa bazlı ikincil renk vurguları ve mobilde
-yığılan profil tablosuyla güçlendirildi. `../RK-Screen-Site.zip` (655.776 bayt, SHA-256
-`4981e55c…`) bu klasörle birebir aynıdır. InfinityFree yüklemesi yapılmadığı için canlı site hâlâ
-eski yapıyı gösterebilir.
+**Güncel yayın: Beta 1 / 20261219.1.** Yerel setup `dist/1.0.0-beta.1/` altındadır
+(112.701.449 bayt, SHA-256 `2e55264d…`); GitHub indirme kaydı (`meruem-sma/rk-screen-downloads`)
+aynı boyut ve özeti gösterir. `20261219.1`, bağlantı ayrıntıları panelini, son oturum özetli
+tanılama raporunu, protokol 10'u ve ayrı ikili kanaldan (`rk-screen-file-v10`) dosya aktarımı
+2.0'ı getirir; renk/çizgi/köşe token'ları siteyle eşitlendi. `20261218.2`'nin açık arayüzü ve
+marka simgesi korunur; `20261218.2` ve öncesiyle ekran paylaşımı veya dosya aktarımı kurulamaz.
+Site (`../rk-screen-web/`, 40 dosya, 12 HTML sayfası) yeni hero görseli ve gerçek uygulama
+arayüzünden alınan altı ekranlık galeriyle (`20261219.1` varlık sürümü) güncellendi;
+görüntülerdeki cihaz/mesaj/dosya verileri örnektir. `../RK-Screen-Site.zip` (40 girdi, 1.922.294
+bayt, SHA-256 `860fee55…`) bu klasörle birebir aynıdır. InfinityFree yüklemesi yapılmadığı için
+canlı site hâlâ eski yapıyı gösterebilir.
 
 ## Kaynaktan çalıştırma
 
@@ -45,7 +46,9 @@ kadar ölçekleme) kısıtlı ağlar içindir; diğer profiller çözünürlüğ
 Hedef FPS gerçek FPS garantisi değildir. Son cihazlar ve favoriler onayı atlatmaz.
 F11 tam ekranı değiştirir. Ctrl+Alt+Shift+Boşluk uzak girdiyi bırakır, izlemeye ve
 pencere moduna döner. Kontrolün bekleme nedeni oturum başlığında gösterilir.
-Dosya başına 512 MB, kuyrukta en fazla 20 dosya ve her dosyada ayrı alıcı onayı vardır.
+Dosya başına 512 MB, kuyrukta en fazla 20 dosya ve her dosyada ayrı alıcı onayı vardır. Dosya
+baytları ayrı ve güvenilir sıralı `rk-screen-file-v10` ikili kanalından ham çerçevelerle taşınır;
+eski JSON `file-chunk` iletileri kabul edilmez. Aktarım tamamlanınca SHA-256 özeti karşılaştırılır.
 
 Setup sihirbazı Türkçe/English dil seçimi, lisans onayı, hedef klasör ve isteğe bağlı masaüstü
 kısayolu sunar; güncelleme kurulumlarında kısayol sayfası gizlenir ve mevcut kısayol korunur.
@@ -69,7 +72,9 @@ Geliştirme için yeniden kurulan node_modules sürüm kontrolüne veya site pak
 
 ## Açık sınırlar
 
-Çalışan varsayılan TURN yoktur; bazı ağ çiftleri doğrudan bağlanamaz. Bu paketin
+Çalışan varsayılan TURN yoktur; bazı ağ çiftleri doğrudan bağlanamaz. Ayarlar'daki ağ testi
+doğrudan (STUN) ve ayarlanmışsa aktarmalı (TURN) adayları dener; karşı bilgisayarla bağlantıyı
+veya TURN'ün çalıştığını garanti etmez. Bu paketin
 Windows 7/8, 32 bit Windows, ARM64 yerel sürümü, macOS veya Linux desteği yoktur.
 Eski sürücüler, yönetici pencereleri ve güvenli masaüstü kontrolü sınırlayabilir.
 Kalıcı cihaz kimliği, bağımsız güvenlik denetimi ve kesilen dosyaya devam tamamlanmadı.

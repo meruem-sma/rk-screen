@@ -43,13 +43,15 @@
     const unit = (n) => Number.isFinite(n) && n >= 0 && n <= 1;
     switch (m.type) {
       case 'mouse-move':
-        return unit(m.x) && unit(m.y);
+        return unit(m.x) && unit(m.y) && Number.isSafeInteger(m.sequence) && m.sequence > 0;
       case 'mouse-button':
         return (
           unit(m.x) &&
           unit(m.y) &&
           ['left', 'middle', 'right'].includes(m.button) &&
-          typeof m.pressed === 'boolean'
+          typeof m.pressed === 'boolean' &&
+          Number.isSafeInteger(m.sequence) &&
+          m.sequence > 0
         );
       case 'mouse-wheel':
         return (
@@ -144,14 +146,11 @@
           m.size >= 0 &&
           m.size <= 512 * 1024 * 1024
         );
+      // Protocol 10 carries file bytes only as binary RKSF frames on the
+      // dedicated data channel. JSON file-chunk messages are rejected so a
+      // mismatched or stale sender cannot write through the old Base64 path.
       case 'file-chunk':
-        return (
-          typeof m.id === 'string' &&
-          Number.isSafeInteger(m.index) &&
-          m.index >= 0 &&
-          typeof m.data === 'string' &&
-          m.data.length <= 65536
-        );
+        return false;
       case 'file-end':
         return typeof m.id === 'string' && /^[a-f0-9]{64}$/.test(m.hash || '');
       case 'file-reply':

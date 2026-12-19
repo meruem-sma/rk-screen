@@ -1,15 +1,96 @@
 # RK Screen: yerel geliştirme ve araştırma
 
-19 Aralık 2026. Uygulama yapısı 20261218.2; sürüm adı 1.0.0-beta.1. Kararlı 1.0 ilan edilmedi.
-Setup `dist/1.0.0-beta.1/` altında üretildi (112.694.298 bayt, SHA-256 `a94489c7…`); GitHub indirme
+19 Aralık 2026. Uygulama yapısı 20261219.1; sürüm adı 1.0.0-beta.1. Kararlı 1.0 ilan edilmedi.
+Setup `dist/1.0.0-beta.1/` altında üretildi (112.701.449 bayt, SHA-256 `2e55264d…`); GitHub indirme
 kaydı (`meruem-sma/rk-screen-downloads`) ve site kaydı bu yapıyı gösterecek şekilde yenilendi.
-Site (`../rk-screen-web/`, 34 dosya, 12 HTML sayfası) 19 Aralık 2026 görsel revizyonuyla
-(`20261218.3` varlık sürümü; uygulama yapısı değişmedi) güncellendi; `../RK-Screen-Site.zip`
-(655.776 bayt, SHA-256 `4981e55c…`) kaynak klasörle birebir aynıdır ancak InfinityFree alanına
-henüz yüklenmemiştir. Canlı site 18 Aralık 2026 sabahı yapılan denetimde hâlâ eski yapıyı
-(`20261016.3`) gösteriyordu; yükleme kullanıcıda.
+Site (`../rk-screen-web/`, 40 dosya, 12 HTML sayfası) `20261219.1` varlık sürümüyle güncellendi;
+`../RK-Screen-Site.zip` (40 girdi, 1.922.294 bayt, SHA-256 `860fee55…`) kaynak klasörle birebir
+aynıdır ancak InfinityFree alanına henüz yüklenmemiştir. Canlı site 18 Aralık 2026 sabahı yapılan
+denetimde hâlâ eski yapıyı (`20261016.3`) gösteriyordu; yükleme kullanıcıda.
 
-## Site görsel revizyonu: 20261218.3 (19 Aralık 2026, güncel site)
+## 20261219.1: bağlantı tanılama, ikili dosya aktarımı ve site uyumu (19 Aralık 2026, güncel)
+
+Protokol 10'a yükseltildi; `20261218.2` ve öncesiyle ekran paylaşımı veya dosya aktarımı kurulamaz.
+PeerJS kimlik öneki keşif uyumu için `rkscreen-v9-` olarak korundu. Taraflar sürüm uyuşmazlığında
+sessizce beklemeden ret verir: uyumsuz bağlantıya `denied` / `reason:'version'` gönderilir,
+`granted` sürümü uyuşmazsa oturum `errors.explain('version')` açıklamasıyla kapanır.
+
+- **Bağlantı ayrıntıları paneli ve oturum ölçümü:** Uzak oturumdaki panel rota, medya/veri RTT'si,
+  alınan/gösterilen FPS, çözme süresi, bit hızı, kayıp, donma ve ağ tavanını
+  (`availableOutgoingBitrate`) gösterir; gönderen tarafta oturum ölçüm satırı vardır. `SessionMeter`
+  ölçümleri PeerConnection istatistikleri ve gerçekten gösterilen video karelerinden
+  (`requestVideoFrameCallback`) toplar; eksik ölçüm sıfır sayılmaz. `diagnose` olası darboğazı (ağ,
+  gönderen işlemcisi veya alan taraf) kesin neden iddiası taşımayan ipucu olarak açıklar.
+- **Rapor özeti:** Kaydedilen tanılama raporuna, en fazla 120 ölçüm olayının yanına son oturum
+  özeti (`summary`: rota, FPS, kayıp, donma) eklenir; `sanitizeSummary` ve `sanitizeEvents` ekran
+  görüntüsü, sohbet, IP adresi, cihaz kimliği veya kimlik bilgisi geçirmez. Rapor yalnızca kullanıcı
+  kaydetmeye bastığında oluşur; dışarı otomatik gönderilmez.
+- **Ağ testi ve TURN:** Ayarlar'daki "Bağlantıyı test et" ekran paylaşmadan doğrudan (STUN) ve
+  kullanıcı tanımladıysa aktarmalı (TURN) bağlantı adaylarını toplar. Bu test karşı bilgisayarla
+  bağlantıyı veya TURN'ün çalıştığını garanti etmez. Varsayılan/çalışan TURN sunucusu yoktur; TURN
+  adresi ve parolası Ayarlar'dan kullanıcı tarafından girilir, parola yerel `safeStorage` ile
+  şifrelenir. Ücretli VPS/TURN altyapısı veya hesap kullanılmadı; sıkı NAT/kapalı UDP'de bağlantı
+  garantisi verilmez.
+- **Dosya aktarımı 2.0:** Dosya baytları PeerJS JSON kanalında Base64 olarak değil, ayrı ve
+  güvenilir sıralı `rk-screen-file-v10` RTCDataChannel'ında ham ikili çerçevelerle taşınır. Çerçeve
+  12 baytlık başlık ("RKSF" imi, sürüm 1, tür 1, big-endian sıra numarası) ve en çok 64 KiB
+  (`CHUNK_SIZE=65536`) veriden oluşur; gönderen kanalı `transmitFile` içinde açar, alıcı
+  `ondatachannel` ile kabul eder. Dosya önerisi/yanıtı/bitişi JSON kontrol kanalında kalır; parça
+  onayı JSON `file-reply` (`status:'chunk'`, sıra numarası) ile döner. Alıcı çerçeveyi hem
+  arayüzde hem ana süreçte doğrular, baytları yazdıktan sonra onaylar ve dosya tamamlanınca SHA-256
+  özetini karşılaştırır. Uzak JSON `file-chunk` iletileri reddedilir. Dosya başına 512 MB, 20
+  dosyalık kuyruk, alıcı onayı, ilerleme/hız/kuyruk görünümü ve geçici dosya temizliği korunur.
+- **Arayüz ve marka uyumu:** Uygulama token'ları siteyle eşitlendi: zemin `#f2f1ed`, kenar çubuğu
+  `#e8e6df`, mürekkep `#181a1d`, çizgiler `#d5d1c7`/`#aba79c`, aksan `#c22b1b`/`#a32416`, köşe
+  yarıçapı `--r: 3px`. Segoe UI Variable korunur; harici yazı tipi paketlenmedi. TURN durum satırı,
+  gönderen ölçüm satırı, bağlantı ayrıntıları paneli ve güncel durum metinleri eklendi; dar
+  ekranlarda panel taşmaz.
+- **Kontrolün güvenli tarafı:** `src/core/session.js` ve `src/main.js`, fare hareketi ve düğme
+  iletilerinde pozitif `sequence` doğrular; video kaynağı değiştiğinde önceki hedefe ait
+  `inputError` temizlenir. Yerel klavye önceliği, native hook/Raw Input katmanı ve işletim sistemi
+  girdi yolları değiştirilmedi; bu konu ayrı prototip/fazdır.
+- **Site:** `../rk-screen-web/` ana sayfasına gerçek uygulama arayüzünden alınan altı ekranlık
+  galeri eklendi (`#ekranlar`, Şekil 2–7; bağlantı, ayarlar, TURN, oturum ayrıntıları, dosya
+  aktarımı, sohbet). Görüntüler 1440×900 gerçek Electron `BrowserWindow` render'ından alındı;
+  sahte Peer/medya katmanı ve örnek cihaz/mesaj/dosya verileri kullanıldı. Hero `assets/app.png`
+  1160×790 yeni bağlantı ekranıyla yenilendi; `surum-notlari` sayfası 20261219.1 içeriğiyle
+  güncellendi; tüm HTML'lerde `?v=20261219.1`, `?rk=2e55264d34fa46b5`, `112.701.449` bayt ve
+  `2e55264d…` özeti kullanılır.
+- **Paketleme:** Windows x64 NSIS setup imzasız beta olarak üretildi; `dist/1.0.0-beta.1/` içinde
+  yalnızca setup, `release.json`, `SHA256SUMS.txt` ve `latest.yml` vardır. Setup 112.701.449 bayt,
+  SHA-256 `2e55264d34fa46b52da1b582838cd648c1f1737e409b00ef50d17687feb41d80`; `release.json` 454
+  bayt (LF), `signed:false`, `installVerified:false`. `build/license_*.txt` kaynakta BOM'suzdur;
+  electron-builder lisans sayfası için BOM'u paketleme sırasında ekler.
+- **Doğrulama:** `npm run check:source` 36 JavaScript dosyasının sözdizimini doğruladı; paket
+  denetimi 34 güncel uygulama dosyasını (`app.asar` içindeki `package.json`: `1.0.0-beta.1` /
+  `20261219.1`) kontrol etti. Depo dışındaki geçici `node` testleri 11 grupta protokol 10, ikili
+  RKSF kanalı ve akış kontrolü, eski JSON `file-chunk` reddi, `summary` temizleme, oturum ölçümü,
+  pozitif `sequence` ve `inputError` temizliğini sınadı (`ALL TESTS PASSED: 11`). Electron 44.8.0
+  penceresinde gerçek `index.html`/`styles.css`/`renderer.js` ile sahte Peer/medya köprüsü
+  kullanılarak 1440×900 altı ekran görüntüsü alındı; konsol hatası, yatay taşma ve eksik görsel yok.
+  Arayüz görüntüleri gerçek UI'dan alınmıştır; sahte bağlantı/medya katmanı ve örnek veriler
+  kullanılmıştır, gerçek iki cihaz testi değildir.
+- **Site doğrulaması:** Depo dışı geçici statik denetim 40 dosya, 12 HTML ve 257 kontrolü geçti.
+  Playwright 1.66.1 ile Edge (msedge), Firefox ve WebKit üzerinde 1035 kontrol geçti: 320–1920 px
+  arası 14 genişlikte yatay taşma 0, galeri altı kart ve iki sütun/mobil tek sütun, yeni hero
+  `app.png` 1160×790 ve altı galeri PNG'si 1440×900 yüklendi, tüm `data-*` değerleri
+  `20261219.1`/`112.701.449`/`2e55264d…`/`?rk=2e55264d34fa46b5`, `window.RKScreenSite.ready`,
+  tam boy galeri bağlantısı yeni sekmede PNG açtı, indirme toast'ı ve kopyalama düğmesi çalıştı,
+  mobil menü/Escape/odak, 404 durumu, CSP ve konsol hatası yok, JS kapalıyken 1440/768/390/320 px'te
+  içerik ve galeri okunur kaldı. WebKit'in ham PNG sekmesinde kendi enjekte ettiği stil sayfası
+  reddi beklenen tarayıcı davranışı olarak ayrıldı; sayfa hatası değildir.
+- **Paket:** `../rk-screen-web/` 40 dosya, 2.165.231 bayt; `../RK-Screen-Site.zip` 40 girdi,
+  1.922.294 bayt, SHA-256 `860fee559f2d2f5ba7e6cab8193c54ae2aeb4fff52fb64dd6096f3b717e288d1`;
+  arşivden çıkarılan tüm dosyalar kaynakla bayt bayt aynıdır.
+- **GitHub dağıtımı:** `v1.0.0-beta.1` asset'leri (setup, `release.json`, `SHA256SUMS.txt`,
+  `latest.yml`) yeni dosyalarla değiştirildi; asset digest'leri yerel SHA-256 değerleriyle
+  eşleşiyor. İndirme adresi (`?rk=2e55264d34fa46b5`) 302 → 200 yönlendirmesiyle 112.701.449 bayt
+  döndürdü; indirilen dosyanın SHA-256'sı `2e55264d…` ile eşleşti. Release notu ve
+  `rk-screen-downloads` deposundaki `release.json` ile `README.md` 20261219.1'e güncellendi;
+  `raw.githubusercontent.com/.../release.json` kaydı yeni yapıyı döndürdü. Site, eski CDN kaydını
+  daha yeni saymadığı için önbellek gecikmesinde değerleri düşürmez.
+
+## Site görsel revizyonu: 20261218.3 (19 Aralık 2026, tarihsel)
 
 Uygulama yapısı `20261218.2`, setup ve `release.json` değişmedi; yalnızca web sitesi yenilendi:
 
@@ -51,7 +132,7 @@ Uygulama yapısı `20261218.2`, setup ve `release.json` değişmedi; yalnızca w
   655.776 bayt, SHA-256 `4981e55c6e6a940085065a810efd74f55cfe961863cf5bcd66df4dc999f8409c`;
   arşivden çıkarılan tüm dosyalar kaynakla bayt bayt aynı.
 
-## Beta 1 dağıtımı: 20261218.2 (güncel uygulama yapısı)
+## Beta 1 dağıtımı: 20261218.2 (önceki uygulama yapısı)
 
 18 Aralık 2026'da `20261218.2` yapısı üretildi ve doğrulandı:
 
@@ -144,15 +225,15 @@ Uygulama yapısı `20261218.2`, setup ve `release.json` değişmedi; yalnızca w
 - O günkü yerel `../rk-screen-web/` klasörü 16 dosyalık 20261127.1 paketiyle eşleşiyordu; yeni
   17 dosyalık site henüz yazılmamıştı.
 
-Yapılacak işlem: güncel `RK-Screen-Site.zip` içeriğini (34 dosya, `.htaccess` dahil) hosting
-`htdocs/` köküne çıkarmak. Yükleme sonrasında `/release.json` yapı `20261218.2`, 112.694.298 bayt
-ve `a94489c7acd781abe683508717c9daecb42e514798320ea54811bdad95c2e4d0` özetini göstermeli;
+Yapılacak işlem: güncel `RK-Screen-Site.zip` içeriğini (40 dosya, `.htaccess` dahil) hosting
+`htdocs/` köküne çıkarmak. Yükleme sonrasında `/release.json` yapı `20261219.1`, 112.701.449 bayt
+ve `2e55264d34fa46b52da1b582838cd648c1f1737e409b00ef50d17687feb41d80` özetini göstermeli;
 `/`, `/indir/`, `/kurulum/`, `/surum-notlari/`, `/guvenlik/`, `/gizlilik/`,
 `/kullanim-kosullari/`, `/sss/`, `/hakkinda/`, `/destek/`, `/lisans/`, `/style.css`, `/site.js`,
-`/manifest.webmanifest`, `/sitemap.xml`, `/robots.txt`, `/assets/app.png`, `/assets/og-image.png`,
-`/assets/rk-screen-mark.png`, `/assets/apple-touch-icon.png`, `/favicon.ico` ve `/assets/fonts/`
-altındaki yazı tipleri 200 dönmelidir. Hosting paneline erişim olmadığı için yükleme yapılmadı; bu
-denetim canlı sitenin yeni sürüme geçtiği anlamına gelmez.
+`/manifest.webmanifest`, `/sitemap.xml`, `/robots.txt`, `/assets/app.png`, `/assets/galeri-*.png`
+(altı dosya), `/assets/og-image.png`, `/assets/rk-screen-mark.png`, `/assets/apple-touch-icon.png`,
+`/favicon.ico` ve `/assets/fonts/` altındaki yazı tipleri 200 dönmelidir. Hosting paneline erişim
+olmadığı için yükleme yapılmadı; bu denetim canlı sitenin yeni sürüme geçtiği anlamına gelmez.
 
 ## Beta 1 dağıtımı: 20261127.1 (önceki yapı)
 
@@ -302,16 +383,18 @@ cihazlarda kabul edildiği sonucu çıkarılamaz. Son npm taramasında bildirile
 bu bağımsız güvenlik denetimi değildir.
 
 Kullanıcının açık cevabı: "Test kaynaklarını da kaldır." Bu nedenle bu testler, sonuçları ve
-testlere bağlı npm/CI adımları silindi. 20261127.1, 20261218.1 ve 20261218.2 için bu belgede
-kayıtlı uygulama işlev testi yoktur; 18 Aralık 2026'da `npm run check:source` (36 dosya,
-sözdizimi) ve `npm run release:beta` içindeki paket denetimi (34 güncel uygulama dosyası)
-çalıştırıldı; setup boyutu/SHA-256'sı, `latest.yml`, `app.asar` içindeki yapı numarası
-(`1.0.0-beta.1` / `20261218.2`) ve `release.json` karşılaştırıldı. Katı ekran kimliği için
-`findDisplay` davranışı ve `validateRelease` güncelleme algısı 20261218.1 turunda depo dışı
-`node -e` kontrolüyle sınandı. Uygulama Electron ana süreciyle işlev testine sokulmadı;
-`20261218.2`'de yeni arayüz ekran görüntüsü için sahte (stub) API köprüsüyle render edildi ve
-site önizleme testleri yapıldı. Kalan `check:source` yalnızca sözdizimidir. Yerel kontrol gerçek
-iki uzak cihazda kalite ölçümü veya temiz kurulum kabulü değildir.
+testlere bağlı npm/CI adımları silindi. 20261127.1, 20261218.1, 20261218.2 ve 20261219.1 için
+bu belgede kalıcı otomatik test kaynağı yoktur. 19 Aralık 2026'da `npm run check:source` (36
+dosya, sözdizimi) ve paket denetimi (34 güncel uygulama dosyası; `app.asar` içindeki
+`package.json`: `1.0.0-beta.1` / `20261219.1`) çalıştırıldı; setup boyutu/SHA-256'sı, `latest.yml`,
+`release.json` ve GitHub asset digest'leri karşılaştırıldı. Depo dışındaki geçici `node` testleri
+11 grupta protokol 10, ikili dosya kanalı, eski JSON `file-chunk` reddi, `summary` temizleme,
+oturum ölçümü, pozitif `sequence` ve `inputError` temizliğini sınadı (`ALL TESTS PASSED: 11`).
+Uygulama arayüzü Electron 44.8.0 penceresinde gerçek `index.html`/`styles.css`/`renderer.js` ve
+sahte (stub) Peer/medya köprüsüyle açılarak altı ekran görüntülendi (1440×900); `app.png`
+1160×790 bağlantı ekranı ve geçici Playwright testleri de bu turda çalıştırıldı. Geçici testler
+ve çıktılar iş bitince silindi. Bu kontroller gerçek iki uzak cihazda kalite ölçümü, TURN sahası
+veya temiz Windows kurulum kabulü değildir.
 
 ## Araştırma ve alınan kararlar
 
@@ -346,17 +429,20 @@ Kaynaklar:
 
 ## Kalan kabul işleri
 
-- 20261218.2 (ve sonraki paket) iki gerçek bilgisayarda zayıf/iyi ağ, Türkçe Q/F, karma
-  DPI/çoklu monitör, uyku/uyanma ve ağ değişimi açısından sınanmalı.
-- Güncel `RK-Screen-Site.zip` içeriği (34 dosya) InfinityFree `htdocs/` köküne yüklenmeli ve
-  yükleme sonrası canlı site denetlenmeli (`/release.json` → `20261218.2` / `a94489c7…`).
-- Yeni setup'ın GitHub indirmesi (`?rk=a94489c7acd781ab`) 18 Aralık 2026'da 302 → 200
-  yönlendirmesi ve `Content-Length: 112694298` ile doğrulandı; asset digest'i `sha256:a94489c7…`
-  ile eşleşiyor. `raw.githubusercontent.com/.../release.json` kaydı CDN önbelleği dolduktan
-  sonra `20261218.2` / `a94489c7…` döndürdü.
+- 20261219.1 (ve sonraki paket) iki gerçek bilgisayarda zayıf/iyi ağ, Türkçe Q/F, karma
+  DPI/çoklu monitör, uyku/uyanma ve ağ değişimi açısından sınanmalı; iki cihazda da aynı yapı
+  kurulu olmalı.
+- Güncel `RK-Screen-Site.zip` içeriği (40 dosya) InfinityFree `htdocs/` köküne yüklenmeli ve
+  yükleme sonrası canlı site denetlenmeli (`/release.json` → `20261219.1` / 112.701.449 bayt /
+  `2e55264d…`; galeri görselleri dahil tüm yollar 200).
+- Yeni setup'ın GitHub indirmesi (`?rk=2e55264d34fa46b5`) 19 Aralık 2026'da 302 → 200
+  yönlendirmesi ve `Content-Length: 112701449` ile doğrulandı; indirilen dosyanın SHA-256'sı
+  `2e55264d34fa46b52da1b582838cd648c1f1737e409b00ef50d17687feb41d80` eşleşti; asset digest'leri
+  `sha256:2e55264d…` ve diğer üç yardımcı dosyanın özetleriyle aynı. `raw.githubusercontent.com/.../release.json`
+  kaydı CDN önbelleği dolduktan sonra `20261219.1` / `112701449` / `2e55264d…` döndürdü.
 - Çalışan varsayılan TURN, bağımsız güvenlik denetimi, kalıcı doğrulanmış cihaz kimliği ve temiz
   Windows kurulum/yükseltme/kaldırma kabulü tamamlanmadı. Oturum kodu veri bağlantısına dayanır;
-  ayrı medya sertifikalarını kapsamaz.
+  ayrı medya sertifikalarını kapsamaz. Ağ testi yalnızca aday toplar; bağlantı garantisi değildir.
 - Gerçek cihaz raporu olmadan bütün sorunların çözüldüğü söylenmez. Bir sonraki paketleme
   sonrasında iki cihaz da aynı yapıyı kullanmalı.
 
@@ -366,6 +452,6 @@ Kaynaklar:
 uygulama, indirilebilir bağımlılık kopyaları, eski karşılaştırma notu, editör önerileri ve yerel
 GitHub CLI kopyası kaldırıldı; kullanıcının İndirilenler dosyaları silinmedi. Kalıcı test
 kaynakları geri eklenmedi. Çalışma alanında bugün `menzil/` (kaynak deposu), `rk-screen-web/`
-(34 dosyalık yeni site kaynakları) ve `RK-Screen-Site.zip` (hosting'e yüklenecek aynı içerik)
+(40 dosyalık güncel site kaynakları) ve `RK-Screen-Site.zip` (hosting'e yüklenecek aynı içerik)
 bulunur. `node_modules` geliştirme için yeniden kuruldu; sürüm kontrolüne ve site paketine
-girmez. Geçici doğrulama script'leri depo dışında tutulur ve iş bitince silinir.
+girmez. Geçici doğrulama script'leri depo dışında tutuldu ve iş bitince silindi.

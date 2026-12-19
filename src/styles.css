@@ -1,21 +1,22 @@
 :root {
   color-scheme: light;
-  --bg: #f1f0ec;
-  --sidebar: #e8e6e0;
+  --bg: #f2f1ed;
+  --sidebar: #e8e6df;
   --panel: #ffffff;
   --panel-soft: #f7f6f2;
-  --line: #dbd8d0;
-  --line-strong: #b9b5a9;
-  --text: #1b1d20;
-  --ink: #17191c;
-  --muted: #5e6267;
-  --dim: #85898e;
-  --accent: #c62f1e;
-  --accent-dark: #a52516;
+  --line: #d5d1c7;
+  --line-strong: #aba79c;
+  --text: #24272c;
+  --ink: #181a1d;
+  --muted: #575c63;
+  --dim: #7f8389;
+  --accent: #c22b1b;
+  --accent-dark: #a32416;
   --accent-soft: #f9e9e5;
   --ok: #1e7a3d;
   --warn: #946a12;
   --danger: #b3261a;
+  --r: 3px;
   --font: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
   font-family: var(--font);
   font-size: 14px;
@@ -145,7 +146,7 @@ small {
   width: 100%;
   gap: 10px;
   padding: 9px 11px;
-  border-radius: 5px;
+  border-radius: var(--r);
   color: #44484d;
   font-size: 13.5px;
   font-weight: 500;
@@ -271,7 +272,7 @@ small {
   color: var(--muted);
   padding: 5px 10px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--r);
   background: var(--panel);
   max-width: 220px;
 }
@@ -447,7 +448,7 @@ input::placeholder {
   justify-content: center;
   border: 1px solid transparent;
   background: none;
-  border-radius: 5px;
+  border-radius: var(--r);
   min-width: 32px;
   min-height: 32px;
   padding: 6px;
@@ -682,7 +683,7 @@ details.settings-note input {
   max-width: 420px;
   padding: 7px 9px;
   border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border-radius: var(--r);
   background: #fff;
   color: var(--text);
   margin: 4px 0 8px;
@@ -707,7 +708,7 @@ select {
   background: #fff;
   color: var(--text);
   border: 1px solid var(--line-strong);
-  border-radius: 5px;
+  border-radius: var(--r);
   padding: 6px 8px;
   font-size: 12.5px;
   max-width: 100%;
@@ -730,6 +731,11 @@ select {
   color: #7a4a43;
   font-size: 12px;
   margin: 4px 0;
+}
+.host-session .host-metrics {
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: #6e453f;
 }
 .host-actions {
   display: flex;
@@ -803,7 +809,7 @@ dialog label + select {
   margin: 10px 0;
   background: #f1f1ee;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--r);
 }
 #source-select {
   width: 100%;
@@ -936,7 +942,7 @@ dialog label + select {
   background: none;
   border: 1px solid transparent;
   padding: 6px 8px;
-  border-radius: 5px;
+  border-radius: var(--r);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -1049,6 +1055,7 @@ dialog label + select {
   border-radius: 50%;
 }
 .session-foot {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1079,6 +1086,80 @@ dialog label + select {
 }
 .session-foot .verification-code {
   color: #d0d3d6;
+}
+.session-details > summary {
+  cursor: pointer;
+  color: #d0d3d6;
+  font-size: 11px;
+  line-height: 1.5;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+.session-details > summary::-webkit-details-marker {
+  display: none;
+}
+.session-details > summary::before {
+  content: '+';
+  display: inline-block;
+  width: 10px;
+  color: #8a9097;
+  font-weight: 600;
+}
+.session-details[open] > summary::before {
+  content: '−';
+}
+.session-details > summary:hover {
+  color: #ffffff;
+}
+.session-details > summary:focus-visible {
+  outline: 2px solid #ff8a76;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.details-panel {
+  position: absolute;
+  right: 16px;
+  bottom: calc(100% + 8px);
+  z-index: 45;
+  width: min(340px, calc(100vw - 32px));
+  padding: 14px 15px 13px;
+  background: #1c1e21;
+  color: #e7e8ea;
+  border: 1px solid #3a3e44;
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
+}
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 0;
+}
+.details-grid > div {
+  min-width: 0;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #2c2f33;
+}
+.details-grid dt {
+  font-size: 10.5px;
+  letter-spacing: 0.2px;
+  color: #949aa1;
+}
+.details-grid dd {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #f0f1f2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.details-diagnosis {
+  margin: 11px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #c3c7cc;
 }
 
 /* ---------- Sohbet ---------- */
@@ -1186,7 +1267,7 @@ dialog label + select {
   color: var(--text);
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--r);
   min-width: 0;
   width: 100%;
   font-size: 12px;

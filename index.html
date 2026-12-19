@@ -96,6 +96,7 @@
           <div>
             <span class="live-dot"></span><strong id="host-label">Ekranınız paylaşılıyor</strong>
             <p id="host-detail"></p>
+            <p id="host-metrics" class="host-metrics" hidden></p>
             <output
               id="host-code"
               class="verification-code"
@@ -271,8 +272,8 @@
               <span
                 ><strong>Bağlantı raporu</strong
                 ><small
-                  >Hata ve kalite ölçümlerini kaydedin. Ekran, sohbet, IP adresi ve cihaz kimliği
-                  içermez.</small
+                  >Ölçüm olaylarını ve son oturum özetini (rota, FPS, kayıp, donma) kaydedin. Ekran,
+                  sohbet, IP adresi ve cihaz kimliği içermez.</small
                 ></span
               >
               <button class="button small" id="report-settings">Rapor kaydet</button>
@@ -281,7 +282,8 @@
               <span
                 ><strong>Ağ bağlantısını kontrol et</strong
                 ><small
-                  >Ekran paylaşmadan doğrudan ve aktarmalı bağlantı imkânını kontrol eder.</small
+                  >Ekran paylaşmadan doğrudan (STUN) ve ayarlanmışsa aktarmalı (TURN) bağlantı
+                  adaylarını dener. Karşı bilgisayarla bağlantıyı garanti etmez.</small
                 ></span
               >
               <button class="button small" id="network-check">Bağlantıyı test et</button>
@@ -294,11 +296,14 @@
             etkileyebilir.
           </p>
           <details class="settings-note">
-            <summary>Aktarma sunucusu · İsteğe bağlı</summary>
+            <summary>Aktarma sunucusu (TURN) · İsteğe bağlı</summary>
             <p>
-              Doğrudan bağlanamayan ağlar için geçerli sunucu bilgisi gerekir. Oturum açıkken
-              değiştirilemez. Parola Windows ile şifrelenerek bu bilgisayarda saklanır.
+              Uygulama varsayılan olarak ücretli bir aktarma sunucusuyla gelmez; doğrudan bağlantı
+              kurulamayan ağlarda kendi TURN sunucunuzun bilgilerini buraya girin. Ücretsiz bir
+              hizmetin çalışacağı garanti edilmez. Oturum açıkken değiştirilemez; parola Windows ile
+              şifrelenerek bu bilgisayarda saklanır.
             </p>
+            <p id="relay-status" class="settings-note">Aktarma sunucusu: ayarlı değil.</p>
             <label for="relay-url">Sunucu adresi</label
             ><input
               id="relay-url"
@@ -415,6 +420,56 @@
           title="Karşı kişiyle aynı kodu gördüğünüzü doğrulayın."
           >Doğrulama kodu bekleniyor</output
         >
+        <details id="session-details" class="session-details">
+          <summary>Bağlantı ayrıntıları</summary>
+          <div class="details-panel" role="group" aria-label="Bağlantı ayrıntıları">
+            <dl class="details-grid">
+              <div>
+                <dt>Rota</dt>
+                <dd id="detail-route">—</dd>
+              </div>
+              <div>
+                <dt>Medya RTT</dt>
+                <dd id="detail-media-rtt">—</dd>
+              </div>
+              <div>
+                <dt>Veri RTT</dt>
+                <dd id="detail-data-rtt">—</dd>
+              </div>
+              <div>
+                <dt>Alınan</dt>
+                <dd id="detail-received-fps">—</dd>
+              </div>
+              <div>
+                <dt>Gösterilen</dt>
+                <dd id="detail-displayed-fps">—</dd>
+              </div>
+              <div>
+                <dt>Çözme</dt>
+                <dd id="detail-decode">—</dd>
+              </div>
+              <div>
+                <dt>Bit hızı</dt>
+                <dd id="detail-bitrate">—</dd>
+              </div>
+              <div>
+                <dt>Kayıp</dt>
+                <dd id="detail-loss">—</dd>
+              </div>
+              <div>
+                <dt>Donma</dt>
+                <dd id="detail-freezes">—</dd>
+              </div>
+              <div>
+                <dt>Ağ tavanı</dt>
+                <dd id="detail-available">—</dd>
+              </div>
+            </dl>
+            <p id="detail-diagnosis" class="details-diagnosis">
+              İlk ölçümler bekleniyor; özet birkaç saniye içinde güncellenir.
+            </p>
+          </div>
+        </details>
         <button class="text-button" id="report-session">Rapor kaydet</button>
         <span id="input-help">Ekran sahibi faresini kullanırken uzak fare ve klavye bekler.</span
         ><label class="check"><input id="session-clipboard" type="checkbox" />Metin panosu</label>

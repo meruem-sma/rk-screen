@@ -9,8 +9,13 @@
   let traffic = new window.RKScreenSession.SessionTraffic();
   const pendingChats = new Map(),
     receivedChats = new Set();
+  // Protocol 10: binary file frames on a dedicated channel. The signaling id
+  // prefix stays "rkscreen-v9-" on purpose so older builds can still reach a
+  // newer one and get an explicit "version" refusal instead of "not found".
   const gate = new SessionGate(),
-    PROTOCOL = 9;
+    PROTOCOL = 10,
+    PEER_PREFIX = 'rkscreen-v9-';
+  const deviceIdFromPeer = (peerId) => String(peerId).replace(PEER_PREFIX, '');
   let liveLane = null,
     inputSequence = 0,
     lastPointerSent = 0;
@@ -30,12 +35,14 @@
     selectedRoute,
     receiveSample,
     sendSample,
+    FrameMeter,
     AdaptiveQuality,
     RecoveryBudget,
     RealtimeLane,
     RetryBackoff,
   } = window.RKScreenTransport;
   const adaptive = new AdaptiveQuality();
+  const frameMeter = new FrameMeter();
   const filePacer = new window.RKScreenTransfer.FilePacer();
   let oldSendStats = null;
   let lastControlSent = '',
@@ -47,6 +54,8 @@
     fullscreenChanging = false,
     focusAfterFullscreen = false;
   const diagnostics = new window.RKScreenDiagnostics.Diagnostics();
+  const sessionMeter = new window.RKScreenDiagnostics.SessionMeter();
+  const diagnose = window.RKScreenDiagnostics.diagnose;
   const signalingRetry = new RetryBackoff();
   let recoveryTimer = null,
     recoveryBudget = new RecoveryBudget(),
@@ -93,11 +102,45 @@
     fileWaiter = null,
     fileTimer = null,
     fileQueue = Promise.resolve(),
+    fileLane = null,
+    fileFrameQueue = Promise.resolve(),
+    queuedFileFrames = 0,
     selectingFile = false,
     queuedFileMessages = 0,
     outgoingFiles = [],
     drainingFiles = false,
     editingDevice = null;
+  // Live connection measurements for the details panel, session meter and report.
+  let sessionStats = {},
+    reportedFreezes = 0,
+    reportedFreezeMs = 0,
+    lastSessionSummary = null,
+    frameWatchEpoch = 0;
+  function resetSessionStats() {
+    sessionStats = {
+      route: null,
+      mediaRtt: null,
+      dataRtt: null,
+      sentFps: null,
+      receivedFps: null,
+      displayedFps: null,
+      encodeMs: null,
+      decodeMs: null,
+      mbps: null,
+      loss: null,
+      jitterMs: null,
+      freezes: 0,
+      freezeMs: 0,
+      droppedFrames: 0,
+      available: null,
+      targetFps: null,
+      limitation: null,
+      bottleneck: 'unknown',
+    };
+    reportedFreezes = 0;
+    reportedFreezeMs = 0;
+  }
+  resetSessionStats();
   const read = (key, fallback) => {
     try {
       return JSON.parse(localStorage.getItem(key)) ?? fallback;
@@ -347,7 +390,7 @@
       return;
     }
     if (revision !== peerRevision) return;
-    peer = new Peer('rkscreen-v9-' + deviceId, { debug: 0, config });
+    peer = new Peer(PEER_PREFIX + deviceId, { debug: 0, config });
     const ownerPeer = peer;
     reconnectSignaling(ownerPeer, true);
     peer.on('open', () => {
@@ -423,8 +466,7 @@
         await ending;
         if (gate.connection !== conn) return;
         $('incoming-name').textContent = connectedName + ' bağlanmak istiyor';
-        $('incoming-id').textContent =
-          'Cihaz kimliği: ' + formatted(conn.peer.replace('rkscreen-v9-', ''));
+        $('incoming-id').textContent = 'Cihaz kimliği: ' + formatted(deviceIdFromPeer(conn.peer));
         $('allow-input').checked = false;
         $('allow-clipboard').checked = prefs.clipboard;
         $('allow-audio').checked = false;
@@ -473,17 +515,7 @@
       call.on('stream', (remote) => {
         if (media !== call || !gate.approved) return;
         $('remote-video').srcObject = remote;
-        const expectedKey = videoKey;
-        $('remote-video').requestVideoFrameCallback(() => {
-          if (media !== call || videoKey !== expectedKey || !gate.approved) return;
-          clearTimeout(connectTimer);
-          refreshingVideo = false;
-          $('refresh-video').disabled = false;
-          $('video-wait').hidden = true;
-          refreshVideoLayout();
-          send({ type: 'video-visible', videoKey });
-          updateControlStatus();
-        });
+        startFrameWatch(call);
         $('remote-video')
           .play()
           .catch(() => toast('Görüntüyü başlatmak için uzak ekrana tıklayın.'));
@@ -500,7 +532,7 @@
           track.onended = () => {
             if (media === call) scheduleVideoRecovery(call);
           };
-        saveRecent(call.peer.replace('rkscreen-v9-', ''), connectedName);
+        saveRecent(deviceIdFromPeer(call.peer), connectedName);
       });
     });
   }
@@ -555,23 +587,7 @@
       if (pc.connectionState === 'connected') {
         reapply();
         if (gate.role === 'controller' && refreshingVideo && $('remote-video').srcObject) {
-          const key = videoKey;
-          $('remote-video').requestVideoFrameCallback(() => {
-            if (
-              media !== call ||
-              videoKey !== key ||
-              !gate.approved ||
-              pc.connectionState !== 'connected'
-            )
-              return;
-            clearTimeout(connectTimer);
-            refreshingVideo = false;
-            $('refresh-video').disabled = false;
-            $('video-wait').hidden = true;
-            refreshVideoLayout();
-            send({ type: 'video-visible', videoKey });
-            updateControlStatus();
-          });
+          startFrameWatch(call);
         }
       }
     });
@@ -580,6 +596,9 @@
     traffic = new window.RKScreenSession.SessionTraffic();
     liveLane = new RealtimeLane(conn.peerConnection, (data) => {
       if (gate.allows(conn)) handleData(conn, data).catch(() => {});
+    });
+    fileLane = new window.RKScreenTransfer.BinaryFileLane(conn.peerConnection, (frame) => {
+      if (gate.allows(conn)) enqueueFileFrame(conn, frame);
     });
     conn.on('data', (data) =>
       handleData(conn, data).catch((err) => {
@@ -612,7 +631,7 @@
     }
     await ending;
     if (gate.connection) return;
-    const conn = peer.connect('rkscreen-v9-' + id, {
+    const conn = peer.connect(PEER_PREFIX + id, {
       reliable: true,
       metadata: { version: PROTOCOL, name },
     });
@@ -674,6 +693,8 @@
   function prepareControllerVideo() {
     releaseInput();
     refreshingVideo = true;
+    stopFrameWatch();
+    frameMeter.pause();
     oldStats = null;
     videoInfo = null;
     $('quality-status').textContent = 'Yeni görüntü bilgisi bekleniyor';
@@ -936,14 +957,23 @@
       refreshControls();
       return;
     }
-    if (!validMessage(m) || !token) return;
-    if (!traffic.allow(m)) {
-      if (m.type === 'file-chunk' && transfer) {
+    // Defense in depth: legacy Base64 file chunks are never accepted. Both
+    // peers already agree on PROTOCOL 10; this catches a mismatched sender that
+    // somehow reached an approved session and stops the transfer explicitly.
+    if (m.type === 'file-chunk') {
+      if (typeof m.id === 'string' && /^[a-zA-Z0-9-]{1,64}$/.test(m.id))
+        send({ type: 'file-reply', id: m.id, status: 'error' });
+      if (transfer) {
         cancelTransfer(true);
-        toast('Dosya trafiği güvenli sınırı aştı. Aktarımı yeniden başlatın.', true);
+        toast(
+          'Eski sürümlü dosya aktarımı desteklenmiyor. İki bilgisayarda da güncel sürümü kullanın.',
+          true,
+        );
       }
       return;
     }
+    if (!validMessage(m) || !token) return;
+    if (!traffic.allow(m)) return;
     if (inputTypes.has(m.type)) {
       if (gate.role === 'host') {
         try {
@@ -1054,7 +1084,9 @@
           $('stat-ping').textContent = Math.round(rtt) + ' ms';
           $('stat-ping').title =
             'Veri kanalında gidiş-dönüş süresi; görüntünün uçtan uca gecikmesi değildir.';
+          sessionStats.dataRtt = rtt;
           diagnostics.record('data-network', { rtt });
+          if (gate.role === 'controller' && $('session-details').open) updateSessionDetails();
         }
         break;
       case 'chat':
@@ -1220,6 +1252,186 @@
       lastControlTime = Date.now();
     }
   }
+  function msText(value, digits = 0) {
+    return Number.isFinite(value) ? value.toFixed(digits) + ' ms' : '—';
+  }
+  function fpsText(value) {
+    return Number.isFinite(value) ? Math.round(value) + ' FPS' : '—';
+  }
+  function bottleneckText(value) {
+    return (
+      {
+        none: 'Belirgin bir darboğaz görülmüyor.',
+        network: 'Darboğaz ağda görünüyor: kayıp veya bant genişliği sınırlı.',
+        cpu: 'Darboğaz gönderen bilgisayarın işlemcisinde görünüyor.',
+        receiver:
+          'Gönderim geliyor ama gösterim/çözme geride: alan bilgisayar zorlanıyor olabilir.',
+        other: 'Kaynak başka bir nedenle sınırlı (ör. yakalama veya pencere boyutu).',
+        unknown: 'Ölçümler kesin bir neden göstermiyor.',
+      }[value] || 'Ölçümler kesin bir neden göstermiyor.'
+    );
+  }
+  function resetSessionDetails() {
+    for (const id of [
+      'detail-route',
+      'detail-media-rtt',
+      'detail-data-rtt',
+      'detail-received-fps',
+      'detail-displayed-fps',
+      'detail-decode',
+      'detail-bitrate',
+      'detail-loss',
+      'detail-freezes',
+      'detail-available',
+    ])
+      $(id).textContent = '—';
+    $('detail-diagnosis').textContent =
+      'İlk ölçümler bekleniyor; özet birkaç saniye içinde güncellenir.';
+    $('session-details').open = false;
+    $('host-metrics').textContent = '';
+    $('host-metrics').hidden = true;
+  }
+  function updateSessionDetails() {
+    if (gate.role !== 'controller') return;
+    const s = sessionStats;
+    $('detail-route').textContent =
+      s.route === 'relay' ? 'Aktarma sunucusu' : s.route === 'direct' ? 'Doğrudan' : '—';
+    $('detail-media-rtt').textContent = msText(s.mediaRtt);
+    $('detail-data-rtt').textContent = msText(s.dataRtt);
+    $('detail-received-fps').textContent = fpsText(s.receivedFps);
+    $('detail-displayed-fps').textContent = fpsText(s.displayedFps);
+    $('detail-decode').textContent = msText(s.decodeMs);
+    $('detail-bitrate').textContent = Number.isFinite(s.mbps) ? s.mbps.toFixed(1) + ' Mbps' : '—';
+    $('detail-loss').textContent = Number.isFinite(s.loss) ? '%' + s.loss.toFixed(1) : '—';
+    $('detail-freezes').textContent =
+      (s.freezes || 0) + ' · ' + Math.round(s.freezeMs || 0) + ' ms';
+    $('detail-available').textContent = Number.isFinite(s.available)
+      ? (s.available / 1000000).toFixed(1) + ' Mbps'
+      : '—';
+    $('detail-diagnosis').textContent = bottleneckText(s.bottleneck);
+  }
+  function updateHostMetrics(effective, outgoing) {
+    if (gate.role !== 'host' || $('host-session').hidden) return;
+    const parts = [];
+    if (Number.isFinite(outgoing.sentFps))
+      parts.push('Gönderim ' + Math.round(outgoing.sentFps) + ' FPS');
+    if (Number.isFinite(outgoing.encodeMs))
+      parts.push('kodlama ' + Math.round(outgoing.encodeMs) + ' ms');
+    parts.push(
+      'hedef ' +
+        effective.fps +
+        ' FPS · tavan ' +
+        (effective.bitrate / 1000000).toFixed(1) +
+        ' Mbps',
+    );
+    $('host-metrics').textContent = parts.join(' · ');
+    $('host-metrics').hidden = false;
+  }
+  // Called once per media measurement interval. Values stay missing (not zero)
+  // when the peer does not provide them; SessionMeter averages only real samples.
+  function addMeterSample(now = performance.now()) {
+    if (sessionMeter.startedAt === null) return;
+    const s = sessionStats;
+    const host = gate.role === 'host';
+    s.bottleneck = diagnose({
+      limitation: s.limitation,
+      networkLimited: host ? adaptive.networkLimited : undefined,
+      loss: s.loss,
+      rtt: s.mediaRtt ?? s.dataRtt,
+      targetFps: s.targetFps,
+      sentFps: host ? s.sentFps : null,
+      encodeMs: host ? s.encodeMs : null,
+      receivedFps: host ? null : s.receivedFps,
+      displayedFps: host ? null : s.displayedFps,
+      decodeMs: host ? null : s.decodeMs,
+    });
+    const freezeDelta = Math.max(0, (s.freezes || 0) - reportedFreezes);
+    const freezeMsDelta = Math.max(0, (s.freezeMs || 0) - reportedFreezeMs);
+    reportedFreezes = s.freezes || 0;
+    reportedFreezeMs = s.freezeMs || 0;
+    sessionMeter.add({
+      sentFps: host ? s.sentFps : undefined,
+      receivedFps: host ? undefined : s.receivedFps,
+      displayedFps: host ? undefined : s.displayedFps,
+      encodeMs: host ? s.encodeMs : undefined,
+      decodeMs: host ? undefined : s.decodeMs,
+      mbps: s.mbps,
+      loss: s.loss,
+      rtt: s.mediaRtt ?? s.dataRtt,
+      jitterMs: host ? undefined : s.jitterMs,
+      route: s.route,
+      profile: quality,
+      bottleneck: s.bottleneck,
+      freezes: freezeDelta,
+      freezeMs: freezeMsDelta,
+      droppedFrames: host ? 0 : s.droppedFrames,
+    });
+    updateSessionDetails();
+  }
+  function summarizeCurrentSession() {
+    if (sessionMeter.startedAt === null) return null;
+    return sessionMeter.summary(performance.now(), {
+      role: gate.role,
+      bottleneck: sessionStats.bottleneck || 'unknown',
+    });
+  }
+  function summaryToast(summary) {
+    const parts = ['Oturum özeti'];
+    if (summary.route === 'relay') parts.push('Aktarma sunucusu');
+    else if (summary.route === 'direct') parts.push('Doğrudan');
+    if (Number.isFinite(summary.displayedFps))
+      parts.push(Math.round(summary.displayedFps) + ' FPS gösterim');
+    else if (Number.isFinite(summary.sentFps))
+      parts.push(Math.round(summary.sentFps) + ' FPS gönderim');
+    if (Number.isFinite(summary.loss)) parts.push('%' + summary.loss.toFixed(1) + ' kayıp');
+    if (summary.freezes) parts.push(summary.freezes + ' donma');
+    return parts.join(' · ');
+  }
+  // Ends the current measurement window, stores it for the report and records
+  // a compact 'session' event. Safe to call when no measured session exists.
+  function finishSession() {
+    const summary = summarizeCurrentSession();
+    sessionMeter.reset();
+    if (!summary) return null;
+    lastSessionSummary = summary;
+    diagnostics.record('session', { ...summary });
+    return summaryToast(summary);
+  }
+  function currentSummary() {
+    if (gate.approved && sessionMeter.startedAt !== null) return summarizeCurrentSession();
+    return lastSessionSummary;
+  }
+  function stopFrameWatch() {
+    frameWatchEpoch++;
+  }
+  function startFrameWatch(call) {
+    const video = $('remote-video');
+    frameMeter.pause();
+    const epoch = ++frameWatchEpoch;
+    if (typeof video.requestVideoFrameCallback !== 'function') return;
+    const watchKey = videoKey;
+    const step = (_now, metadata) => {
+      if (
+        epoch !== frameWatchEpoch ||
+        media !== call ||
+        gate.role !== 'controller' ||
+        !gate.approved
+      )
+        return;
+      frameMeter.frame(metadata, performance.now());
+      if (refreshingVideo && videoKey === watchKey) {
+        refreshingVideo = false;
+        clearTimeout(connectTimer);
+        $('refresh-video').disabled = false;
+        $('video-wait').hidden = true;
+        refreshVideoLayout();
+        send({ type: 'video-visible', videoKey });
+        updateControlStatus();
+      }
+      video.requestVideoFrameCallback(step);
+    };
+    video.requestVideoFrameCallback(step);
+  }
   function startSession() {
     clearInterval(heartbeat);
     clearInterval(clipTimer);
@@ -1234,6 +1446,11 @@
     inputSequence = 0;
     lastPointerSent = 0;
     lastPong = Date.now();
+    sessionMeter.start(performance.now());
+    resetSessionStats();
+    frameMeter.reset();
+    stopFrameWatch();
+    resetSessionDetails();
     const verificationOwner = gate.connection;
     $('host-code').textContent = $('session-code').textContent = 'Doğrulama kodu bekleniyor';
     window.RKScreenVerification.verificationCode(verificationOwner?.peerConnection)
@@ -1318,6 +1535,13 @@
       if (measuring) return;
       measuring = true;
       try {
+        const sampleNow = performance.now();
+        if (gate.role === 'controller') {
+          frameMeter.stall(
+            sampleNow,
+            !refreshingVideo && $('video-wait').hidden && !$('remote-video').paused,
+          );
+        }
         if (media?.peerConnection) {
           const currentMedia = media,
             currentKey = videoKey;
@@ -1359,9 +1583,14 @@
                   loss: window.RKScreenTransport.remoteLoss(stats.get(r.remoteId)),
                 }) || changed;
               const effective = adaptive.limits(profile);
+              const remoteLoss = window.RKScreenTransport.remoteLoss(stats.get(r.remoteId));
               diagnostics.record('video', {
                 encodeMs: outgoing.encodeMs,
                 sentFps: outgoing.sentFps,
+                mbps: Number.isFinite(outgoing.videoBitrate)
+                  ? outgoing.videoBitrate / 1000000
+                  : undefined,
+                loss: remoteLoss ?? undefined,
                 profile: quality,
                 limitation: r.qualityLimitationReason,
                 route: route.route || 'unknown',
@@ -1374,6 +1603,18 @@
                 targetFps: effective.fps,
                 maxBitrate: effective.bitrate,
               });
+              sessionStats.sentFps = outgoing.sentFps;
+              sessionStats.encodeMs = outgoing.encodeMs;
+              sessionStats.mbps = Number.isFinite(outgoing.videoBitrate)
+                ? outgoing.videoBitrate / 1000000
+                : null;
+              sessionStats.loss = remoteLoss;
+              sessionStats.mediaRtt = route.rtt;
+              sessionStats.route = route.route;
+              sessionStats.available = route.available;
+              sessionStats.targetFps = effective.fps;
+              sessionStats.limitation = r.qualityLimitationReason;
+              updateHostMetrics(effective, outgoing);
               send({
                 type: 'video-info',
                 targetFps: effective.fps,
@@ -1392,8 +1633,14 @@
             }
             if (r.type === 'inbound-rtp' && r.kind === 'video') {
               const sample = receiveSample(r, oldStats);
+              const frameSample = frameMeter.sample();
+              const decodeMs = sample.decodeMs ?? frameSample.decodeMs ?? null;
               diagnostics.record('receive', {
                 ...sample,
+                decodeMs: decodeMs ?? undefined,
+                displayedFps: frameSample.displayedFps ?? undefined,
+                freezes: frameSample.freezes,
+                freezeMs: frameSample.freezeMs,
                 route: route.route || 'unknown',
                 rtt: route.rtt,
               });
@@ -1404,9 +1651,26 @@
               $('stat-network').textContent =
                 routeLabel +
                 (sample.loss === null ? '' : ' · %' + sample.loss.toFixed(1) + ' kayıp');
+              sessionStats.receivedFps = sample.fps;
+              sessionStats.mbps = sample.mbps;
+              sessionStats.loss = sample.loss;
+              sessionStats.jitterMs = sample.jitterMs;
+              sessionStats.mediaRtt = route.rtt;
+              sessionStats.route = route.route;
+              sessionStats.available = route.available;
+              sessionStats.decodeMs = decodeMs;
+              sessionStats.displayedFps = frameSample.displayedFps ?? null;
+              sessionStats.freezes = frameSample.freezes;
+              sessionStats.freezeMs = frameSample.freezeMs;
+              sessionStats.droppedFrames = sample.droppedFrames || 0;
+              if (videoInfo) {
+                sessionStats.targetFps = videoInfo.targetFps ?? null;
+                sessionStats.limitation = videoInfo.limitation ?? null;
+              }
               oldStats = sample.previous;
             }
           });
+          addMeterSample(performance.now());
           if (changed) await applyQuality();
         }
       } catch {
@@ -1438,9 +1702,12 @@
   function cleanup(reason) {
     const conn = gate.connection,
       oldToken = token;
+    const summary = finishSession();
     if (conn?.open && gate.approved) send({ type: 'bye' }, conn);
     releaseInput();
     gate.reset();
+    fileLane?.close();
+    fileLane = null;
     liveLane?.close();
     liveLane = null;
     videoKey = null;
@@ -1532,6 +1799,7 @@
     refreshControls();
     message(reason || 'Bağlantı, karşı tarafın onayıyla başlar.', !!reason);
     if (reason) toast(reason);
+    else if (summary) toast(summary);
     // A destroyed signaling peer could not be replaced while the session was active.
     if (!online && peer) reconnectSignaling(peer);
     return ending;
@@ -1936,6 +2204,46 @@
         : '')
     );
   }
+  // Incoming binary "RKSF" frames from the dedicated file data channel. Each
+  // frame is decoded here for shape and validated again before writing in main.
+  // Writes serialize in arrival order; the ACK is sent only after bytes land.
+  function enqueueFileFrame(conn, frame) {
+    if (!gate.allows(conn) || !token) return;
+    if (!transfer || transfer.direction !== 'in' || !transfer.accepted) return;
+    if (queuedFileFrames >= 64) {
+      cancelTransfer(true);
+      toast('Dosya aktarımı güvenli sınırı aştı. Aktarımı yeniden başlatın.', true);
+      return;
+    }
+    const task = transfer,
+      ownerToken = token;
+    queuedFileFrames++;
+    fileFrameQueue = fileFrameQueue
+      .then(async () => {
+        if (transfer !== task || gate.connection !== conn || token !== ownerToken) return;
+        const decoded = window.RKScreenTransfer.FileFrames.decode(frame);
+        const count = await api.writeChunk(ownerToken, task.id, decoded.index, frame);
+        if (transfer !== task) return;
+        clearTimeout(fileTimer);
+        fileTimer = setTimeout(() => cancelTransfer(true), 30000);
+        transferUI(
+          'Dosya alınıyor',
+          task.name,
+          transferStatus(task, count),
+          task.size ? (count / task.size) * 100 : 100,
+        );
+        send({ type: 'file-reply', id: task.id, status: 'chunk', index: decoded.index });
+      })
+      .catch((err) => {
+        if (transfer === task) {
+          cancelTransfer(true).catch(() => {});
+          toast(errorText(err), true);
+        }
+      })
+      .finally(() => {
+        queuedFileFrames--;
+      });
+  }
   function receiveFileReply(m) {
     if (!transfer || m.id !== transfer.id) return;
     if (m.status === 'chunk' && transfer.chunks) {
@@ -1944,9 +2252,12 @@
       if (elapsed !== undefined && performance.now() - (transfer.lastDiagnostic || 0) >= 1000) {
         transfer.lastDiagnostic = performance.now();
         diagnostics.record('file', {
+          direction: 'out',
           ackMs: elapsed,
+          chunkBytes: window.RKScreenTransfer.CHUNK_SIZE,
+          windowChunks: transfer.chunks.pending.size,
           fileBudget: filePacer.budget(),
-          buffered: gate.connection?.dataChannel?.bufferedAmount || 0,
+          buffered: transfer.channel?.bufferedAmount || 0,
         });
       }
       return;
@@ -2078,8 +2389,18 @@
     $('file-approval').hidden = true;
     try {
       await sendAndWait({ type: 'file-offer', ...meta }, 'accept');
+      const lane = fileLane;
+      if (!lane) throw new Error('Dosya kanalı hazır değil.');
+      const channel = await lane.ready();
+      if (transfer !== task || gate.connection !== owner || fileLane !== lane) return;
+      task.channel = channel;
       task.startedAt = performance.now();
-      task.chunks = new window.RKScreenTransfer.ChunkWindow(meta.id, (m) => send(m));
+      // ChunkWindow still owns the in-flight window, timeouts and ACK pacing;
+      // the frame itself travels as raw binary on the file channel.
+      task.chunks = new window.RKScreenTransfer.ChunkWindow(meta.id, (m) => {
+        if (!lane.send(m.frame)) throw new Error('Dosya kanalı kesildi.');
+        return true;
+      });
       const jobs = new Set();
       let failure;
       let index = 0;
@@ -2093,35 +2414,39 @@
           if (transfer !== task || gate.connection !== owner) return;
           await sendAndWait({ type: 'file-end', id: meta.id, hash: part.hash }, 'saved');
           if (transfer !== task) return;
+          diagnostics.record('file', {
+            direction: 'out',
+            bytes: meta.size,
+            durationMs: Math.max(0, performance.now() - task.startedAt),
+          });
           transferUI('Dosya gönderildi', meta.name, 'Karşı bilgisayara kaydedildi.', 100);
           transfer = null;
           return;
         }
-        // SCTP file traffic and video use separate peer connections. Bound file
-        // uploads so a large transfer cannot consume all of the video uplink.
+        // File and video use separate peer connections. Bound raw uploads so a
+        // large transfer cannot consume all of the video uplink.
+        const frame = window.RKScreenTransfer.FileFrames.encode(index, part.data);
         await window.RKScreenTransfer.paceChunk(
-          part.data.length + 256, // Base64 + message overhead also consumes uplink.
+          frame.byteLength,
           filePacer.budget(),
           task.abort.signal,
         );
         if (transfer !== task || gate.connection !== owner) return;
-        const job = task.chunks
-          .send({ type: 'file-chunk', id: meta.id, index, data: part.data })
-          .then(
-            () => {
-              if (transfer !== task) return;
-              task.confirmedBytes = Math.max(task.confirmedBytes || 0, part.bytes);
-              transferUI(
-                'Dosya gönderiliyor',
-                meta.name,
-                transferStatus(task, task.confirmedBytes),
-                meta.size ? (task.confirmedBytes / meta.size) * 100 : 100,
-              );
-            },
-            (err) => {
-              failure ??= err;
-            },
-          );
+        const job = task.chunks.send({ type: 'file-chunk', id: meta.id, index, frame }).then(
+          () => {
+            if (transfer !== task) return;
+            task.confirmedBytes = Math.max(task.confirmedBytes || 0, part.bytes);
+            transferUI(
+              'Dosya gönderiliyor',
+              meta.name,
+              transferStatus(task, task.confirmedBytes),
+              meta.size ? (task.confirmedBytes / meta.size) * 100 : 100,
+            );
+          },
+          (err) => {
+            failure ??= err;
+          },
+        );
         jobs.add(job);
         job.then(() => jobs.delete(job));
         index++;
@@ -2151,30 +2476,32 @@
       fileTimer = setTimeout(() => cancelTransfer(true), 60000);
       return;
     }
-    if (!transfer || transfer.direction !== 'in' || !transfer.accepted || transfer.id !== m.id)
+    if (
+      m.type !== 'file-end' ||
+      !transfer ||
+      transfer.direction !== 'in' ||
+      !transfer.accepted ||
+      transfer.id !== m.id
+    )
       return;
     const task = transfer;
+    const ownerToken = token;
     clearTimeout(fileTimer);
-    fileTimer = setTimeout(() => cancelTransfer(true), 30000);
-    if (m.type === 'file-chunk') {
-      const count = await api.writeChunk(token, m.id, m.index, m.data);
-      if (transfer !== task) return;
-      transferUI(
-        'Dosya alınıyor',
-        task.name,
-        transferStatus(task, count),
-        task.size ? (count / task.size) * 100 : 100,
-      );
-      send({ type: 'file-reply', id: m.id, status: 'chunk', index: m.index });
-    } else if (m.type === 'file-end') {
-      const result = await api.finishFile(token, m.id, m.hash);
-      if (transfer !== task) return;
-      clearTimeout(fileTimer);
-      send({ type: 'file-reply', id: m.id, status: 'saved' });
-      transferUI('Dosya kaydedildi', result.name, 'İndirilenler klasöründe hazır.', 100);
-      transfer = null;
-      pumpFiles().catch((err) => toast(errorText(err), true));
-    }
+    // Every chunk was acknowledged after its write, and frames arrive on an
+    // ordered channel; await queued writes, then verify the hash in main.
+    await fileFrameQueue;
+    if (transfer !== task || gate.connection !== conn || token !== ownerToken) return;
+    const result = await api.finishFile(ownerToken, m.id, m.hash);
+    if (transfer !== task || token !== ownerToken) return;
+    send({ type: 'file-reply', id: m.id, status: 'saved' });
+    diagnostics.record('file', {
+      direction: 'in',
+      bytes: task.size,
+      durationMs: Math.max(0, performance.now() - (task.startedAt || performance.now())),
+    });
+    transferUI('Dosya kaydedildi', result.name, 'İndirilenler klasöründe hazır.', 100);
+    transfer = null;
+    pumpFiles().catch((err) => toast(errorText(err), true));
   }
   async function acceptFile() {
     const task = transfer;
@@ -2292,7 +2619,8 @@
   on('close-info', 'click', () => $('info-dialog').close());
   for (const id of ['report-settings', 'report-session'])
     on(id, 'click', async () => {
-      if (await api?.saveDiagnostics(diagnostics.snapshot())) toast('Bağlantı raporu kaydedildi.');
+      if (await api?.saveDiagnostics(diagnostics.snapshot(), currentSummary()))
+        toast('Bağlantı raporu kaydedildi.');
     });
   on('network-check', 'click', async () => {
     if (!api || gate.connection) {
@@ -2308,18 +2636,41 @@
       const hasRelay = config.iceServers.some((s) =>
         [].concat(s.urls).some((u) => /^turns?:/.test(u)),
       );
-      $('network-check-result').textContent =
-        (result.public
-          ? 'İnternet bağlantı adayı bulundu. '
-          : 'Doğrudan internet bağlantısı bu testte doğrulanamadı. ') +
-        (result.relay
-          ? 'Aktarma bağlantı adayı bulundu. '
+      const parts = [
+        result.completed
+          ? 'Aday toplama tamamlandı: ' +
+            result.local +
+            ' yerel, ' +
+            result.public +
+            ' internet (STUN), ' +
+            result.relay +
+            ' aktarma (TURN) adayı.'
+          : 'Aday toplama süresi doldu: ' +
+            result.local +
+            ' yerel, ' +
+            result.public +
+            ' internet (STUN), ' +
+            result.relay +
+            ' aktarma (TURN) adayı.',
+        result.public
+          ? 'Doğrudan internet adayı bu ağda bulundu.'
+          : 'Doğrudan internet adayı bu testte bulunamadı.',
+        result.relay
+          ? 'Ayarlanan aktarma sunucusu yanıt verdi.'
           : hasRelay
-            ? 'Ayarlanan aktarma sunucusundan yanıt alınamadı. '
-            : 'Aktarma sunucusu ayarlı değil. ') +
-        'Bu kontrol karşı bilgisayarla bağlantı garantisi vermez.';
+            ? 'Ayarlanan aktarma (TURN) sunucusundan aday alınamadı.'
+            : 'Aktarma (TURN) sunucusu ayarlı değil; yalnızca doğrudan bağlantı denenir.',
+      ];
+      if (result.errors.length) parts.push('Aday hata kodları: ' + result.errors.join(', ') + '.');
+      parts.push(
+        'Bu test yalnızca bu bilgisayarın bağlantı adaylarını gösterir; karşı bilgisayarla bağlantıyı veya hızı garanti etmez.',
+      );
+      $('network-check-result').textContent = parts.join(' ');
       diagnostics.record('connection', {
         state: result.public || result.relay ? 'online' : 'offline',
+        local: result.local,
+        public: result.public,
+        relay: result.relay,
       });
     } catch (err) {
       $('network-check-result').textContent = 'Test tamamlanamadı: ' + errorText(err);
@@ -2327,6 +2678,19 @@
       button.disabled = false;
     }
   });
+  function showRelayStatus(settings) {
+    if (!settings.url) {
+      $('relay-status').textContent =
+        'Aktarma sunucusu: ayarlı değil. Yalnızca doğrudan (STUN) bağlantı denenir; doğrudan bağlantı kurulamayan ağlarda kendi TURN sunucunuz gerekir.';
+      return;
+    }
+    const count = settings.url.split(/[,\n]+/).filter((v) => v.trim()).length;
+    $('relay-status').textContent =
+      'Aktarma sunucusu: ayarlı (' +
+      count +
+      ' adres)' +
+      (settings.hasPassword ? ' · parola Windows ile şifreli saklanıyor.' : '.');
+  }
   if (api?.connectionSettings)
     api
       .connectionSettings()
@@ -2336,21 +2700,34 @@
         $('relay-password').placeholder = settings.hasPassword
           ? 'Kaydedilmiş · Değiştirmek için yazın'
           : '';
+        showRelayStatus(settings);
       })
       .catch(() => {});
   on('relay-save', 'click', async () => {
     if (!api) return;
-    await api.saveConnectionSettings({
-      url: $('relay-url').value,
-      username: $('relay-user').value,
-      password: $('relay-password').value,
-    });
-    $('relay-password').value = '';
-    $('relay-password').placeholder = $('relay-url').value
-      ? 'Kaydedilmiş · Değiştirmek için yazın'
-      : '';
-    toast('Bağlantı sunucusu ayarı kaydedildi.');
-    await initPeer();
+    const button = $('relay-save');
+    button.disabled = true;
+    try {
+      await api.saveConnectionSettings({
+        url: $('relay-url').value,
+        username: $('relay-user').value,
+        password: $('relay-password').value,
+      });
+      const settings = await api.connectionSettings();
+      $('relay-url').value = settings.url;
+      $('relay-user').value = settings.username;
+      $('relay-password').value = '';
+      $('relay-password').placeholder = settings.hasPassword
+        ? 'Kaydedilmiş · Değiştirmek için yazın'
+        : '';
+      showRelayStatus(settings);
+      toast('Bağlantı sunucusu ayarı kaydedildi.');
+      await initPeer();
+    } catch (err) {
+      toast(errorText(err), true);
+    } finally {
+      button.disabled = false;
+    }
   });
   on('retry', 'click', () => {
     if (!gate.connection) initPeer();

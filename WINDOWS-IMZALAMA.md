@@ -1,8 +1,9 @@
 # RK Screen Beta 1: Windows kod imzalama
 
-18 Aralık 2026. Yerel dağıtım `1.0.0-beta.1`, yapı `20261218.2`, Windows x64 NSIS setup
-(imzasız; 112.694.298 bayt). Güncel dosya özeti `dist/1.0.0-beta.1/SHA256SUMS.txt` içindedir.
-Temiz Windows kurulum kabulü bekleniyor.
+19 Aralık 2026. Yerel dağıtım `1.0.0-beta.1`, yapı `20261219.1`, Windows x64 NSIS setup
+(imzasız; 112.701.449 bayt, SHA-256 `2e55264d34fa46b52da1b582838cd648c1f1737e409b00ef50d17687feb41d80`).
+Güncel dosya özeti `dist/1.0.0-beta.1/SHA256SUMS.txt` içindedir. `signed:false`,
+`installVerified:false`; temiz Windows kurulum kabulü bekleniyor.
 
 ## Mevcut karar
 

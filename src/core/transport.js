@@ -317,11 +317,79 @@
       return Math.min(30000, 1000 * 2 ** Math.min(this.attempt++, 5));
     }
   }
+  // Measures what a real video element actually presents. requestVideoFrameCallback
+  // metadata is cumulative, so a 250 ms window gives a smoothed displayed FPS.
+  // A full second without a presented frame counts as a freeze; freezeMs counts
+  // the time beyond that first second (credited when frames resume or on read).
+  class FrameMeter {
+    constructor() {
+      this.reset();
+    }
+    reset() {
+      this.previous = null;
+      this.presentedFps = null;
+      this.processingMs = null;
+      this.freezes = 0;
+      this.freezeMs = 0;
+      this.lastFrameAt = null;
+      this.stalledSince = null;
+    }
+    pause() {
+      this.previous = null;
+      this.presentedFps = null;
+      this.lastFrameAt = null;
+    }
+    frame(metadata, now = performance.now()) {
+      const presented = finite(metadata?.presentedFrames) ? metadata.presentedFrames : null;
+      if (presented === null || !Number.isFinite(now)) return null;
+      if (this.stalledSince !== null) {
+        this.freezeMs += Math.max(0, now - this.stalledSince);
+        this.stalledSince = null;
+      }
+      this.lastFrameAt = now;
+      const processing = metadata?.processingDuration;
+      if (finite(processing) && processing <= 30) this.processingMs = processing * 1000;
+      const previous = this.previous;
+      if (!previous) this.previous = { presented, now };
+      else if (presented < previous.presented) {
+        // The video element restarted; old FPS belongs to the previous stream.
+        this.presentedFps = null;
+        this.previous = { presented, now };
+      } else if (presented > previous.presented && now - previous.now >= 250) {
+        const rate = ((presented - previous.presented) * 1000) / (now - previous.now);
+        if (rate <= 240) this.presentedFps = rate;
+        this.previous = { presented, now };
+      }
+      return this.sample(now);
+    }
+    stall(now = performance.now(), active = true) {
+      if (!active) {
+        this.lastFrameAt = null;
+        return false;
+      }
+      if (this.lastFrameAt === null || this.stalledSince !== null) return false;
+      if (now - this.lastFrameAt < 1000) return false;
+      this.stalledSince = this.lastFrameAt + 1000;
+      this.freezes++;
+      this.presentedFps = 0;
+      return true;
+    }
+    sample(now = performance.now()) {
+      return {
+        displayedFps: this.presentedFps,
+        decodeMs: this.processingMs,
+        freezes: this.freezes,
+        freezeMs:
+          this.freezeMs + (this.stalledSince !== null ? Math.max(0, now - this.stalledSince) : 0),
+      };
+    }
+  }
   return {
     remoteLoss,
     selectedRoute,
     receiveSample,
     sendSample,
+    FrameMeter,
     AdaptiveQuality,
     RecoveryBudget,
     RealtimeLane,

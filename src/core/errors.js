@@ -15,11 +15,12 @@
       'Bağlantı hizmeti kapandı. Mevcut ekran oturumu açıksa korunur; hizmet yeniden denenir.',
     'server-error': 'Bağlantı hizmeti yanıt vermiyor. Bir süre sonra yeniden deneyin.',
     webrtc:
-      'Cihazlar arasında doğrudan bağlantı kurulamadı. Ayarlar’dan ağ testini çalıştırın; bazı ağlar çalışan bir aktarma sunucusu gerektirir.',
+      'Cihazlar arasında doğrudan bağlantı kurulamadı. Ayarlar’dan ağ testini çalıştırın. Bazı ağlar için kendi aktarma (TURN) sunucunuzu Ayarlar’dan eklemeniz gerekir.',
     timeout:
-      'Bağlantı zamanında kurulamadı. Karşı uygulamanın açık olduğunu kontrol edin. Farklı ağlarda doğrudan erişim engelleniyorsa aktarma sunucusu gerekir.',
+      'Bağlantı zamanında kurulamadı. Karşı uygulamanın açık olduğunu kontrol edin. Farklı ağlarda doğrudan erişim engelleniyorsa kendi aktarma (TURN) sunucunuzu Ayarlar’dan ekleyin.',
     busy: 'Karşı bilgisayarda başka bir oturum açık. Oturum bittikten sonra yeniden deneyin.',
-    version: 'İki cihazın bağlantı biçimi farklı. İkisinde de güncel RK Screen setup’ını kurun.',
+    version:
+      'İki cihazın bağlantı biçimi farklı. Bir cihaz eski yapıda olabilir; iki bilgisayarda da güncel RK Screen setup’ını kurun.',
     disabled:
       'Karşı bilgisayarda gelen bağlantı istekleri kapalı. Ekran sahibi Ayarlar’dan açabilir.',
     rate: 'Çok sık bağlantı isteği gönderildi. Bir dakika bekleyip yeniden deneyin.',
